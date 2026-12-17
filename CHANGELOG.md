@@ -62,3 +62,10 @@ Record significant changes and decisions. Newest first.
 Added a three-view static landing preview, connected the dashboard and shipment list, and implemented shipment creation, tracking history, Leaflet maps and simulator controls. Added a persistent local demo store, server-side ETA calculations, API validation and a Supabase migration with transactional updates.
 
 Verified lint, TypeScript and the production build. Local API checks covered creation, filtering, simulator operations, ETA increases, delivery history and 400/404/409 responses. Hosted Supabase and Vercel acceptance remain open.
+
+## 2026-12-17: Person 2 D1-D5 verification
+- Verified the dashboard shell, active navigation on all dashboard and nested shipment routes, and the standalone landing layout. The shared sidebar uses its existing `<768px` mobile `Sheet` path.
+- Verified `StatusBadge`, `EtaText` and `EmptyState` reuse across Person 2 and Person 3 views.
+- Matched the five overview metrics and both charts to the local API, then confirmed a simulator tick updated the dashboard without a refresh.
+- Switched the shipment list from loading and filtering the complete collection in the browser to `useShipments(query)` so search, status, sort and pagination use the shared API contract. Added created-date and ETA sorting in both directions.
+- Browser checks covered reference and city search, every status filter, four sort combinations, row/detail links, the new-shipment link, and a temporary 21-row two-page pagination test. Restored the original 12-shipment fixture afterward.

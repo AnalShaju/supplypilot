@@ -79,11 +79,11 @@ src/components/simulator/**      controls
 
 ### Person 2 — Frontend Dashboard
 - [ ] **D0** Apply the shared design rules from `DESIGN.md` to `globals.css`: Geist, primary `#171717`, background `#FFFFFF`, sidebar `#F7F7F7`, border `#E5E5E5`, muted text `#737373`, `--radius: 0.5rem`, grey `--chart-*` ramp, and the four `--status-*` colours (confirm the proposed values, check badge contrast). Record any change in `DESIGN.md`. Person 3 reviews before M1.
-- [ ] **D1** Dashboard shell in `(dashboard)/layout.tsx`: sidebar (`nav-items.ts` from section 6), header, responsive mobile sheet. Active route rule: an item is active when the path equals its `href` or starts with `href + "/"` (so `/shipments/new` and `/shipments/:id` highlight Shipments, `/dashboard` highlights Overview). The root layout stays free of any sidebar.
-- [ ] **D2** `src/components/shared/`: `StatusBadge`, `EtaText`, `EmptyState`. Deliver early; Person 3 depends on them.
-- [ ] **D3** Overview page at `/dashboard`: stat cards (total, active, delayed, on-time rate, average delay) from `useShipmentStats`.
-- [ ] **D4** Overview charts with the shadcn `chart` wrapper (Recharts): shipments by status, created vs delivered for 7 days.
-- [ ] **D5** Shipment list: table with reference, status, origin, destination, ETA; text search, status filter, sort, pagination; row links to `/shipments/:id`; "New shipment" button links to `/shipments/new`.
+- [x] **D1** Dashboard shell in `(dashboard)/layout.tsx`: sidebar (`nav-items.ts` from section 6), header, responsive mobile sheet. Active route rule: an item is active when the path equals its `href` or starts with `href + "/"` (so `/shipments/new` and `/shipments/:id` highlight Shipments, `/dashboard` highlights Overview). The root layout stays free of any sidebar.
+- [x] **D2** `src/components/shared/`: `StatusBadge`, `EtaText`, `EmptyState`. Deliver early; Person 3 depends on them.
+- [x] **D3** Overview page at `/dashboard`: stat cards (total, active, delayed, on-time rate, average delay) from `useShipmentStats`.
+- [x] **D4** Overview charts with the shadcn `chart` wrapper (Recharts): shipments by status, created vs delivered for 7 days.
+- [x] **D5** Shipment list: table with reference, status, origin, destination, ETA; text search, status filter, sort, pagination; row links to `/shipments/:id`; "New shipment" button links to `/shipments/new`.
 - [ ] **D6** Loading (Skeleton), empty and error states on every dashboard page you own; responsive check at 375, 768 and 1280 px.
 - [x] **L1** Landing design plan with the `frontend-design` skill: short layout and motion plan (ASCII wireframe, hero and preview composition), reviewed against the Dub-inspired landing reference and `DESIGN.md`, recorded in the "Landing page" section of `DESIGN.md`. Palette and type are already fixed by the shared rules. *(after D0)*
 - [x] **L2** `src/app/page.tsx` plus `src/components/landing/`: minimal nav (wordmark, an optional "Features" anchor, "Launch Dashboard" button to `/dashboard`). No dashboard sidebar or layout. Page metadata (title, description).
