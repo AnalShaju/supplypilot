@@ -2,6 +2,14 @@
 
 Record significant changes and decisions. Newest first.
 
+## 2026-12-17: Landing page and route change (docs only)
+- Added a public landing page to `PRD.md`, `TASKS.md` and `DESIGN.md`, owned by Person 2 (`src/app/page.tsx`, `src/components/landing/**`). New tasks L1-L6, scheduled in M2 and M3.
+- Route change: Overview moves from `/` to `/dashboard` (`src/app/(dashboard)/dashboard/page.tsx`). All other routes unchanged. The landing page sits outside the `(dashboard)` route group so it never gets the sidebar.
+- Sidebar active-route rule updated to path-prefix matching so `/shipments/new` and `/shipments/:id` keep Shipments active.
+- Decision: the landing page uses only static sample data, so it has no dependency on the backend or Person 3. Backend contracts, shared types, database requirements and Person 3's tasks are unchanged.
+- Note: the landing page is a team scope addition recorded in `PRD.md`; `CHECKPOINTS.md` (official requirements) is intentionally unchanged.
+- No code written.
+
 ## 2026-12-17: Checkpoint 1 task plan
 - Rewrote `TASKS.md`: three roles (Backend and Core, Frontend Dashboard, Frontend Tracking) with checklists, exact file ownership, shared TypeScript types, API contracts, fixed routes, dependencies and acceptance criteria. No feature code written.
 - Decisions: ticks are driven by the simulator page because Vercel has no background process; hooks first return fixtures, then switch to the real API with the same signatures so frontends are never blocked; the API is the only write path (RLS: anon read only); `src/app/page.tsx` placeholder is replaced by the Overview page.

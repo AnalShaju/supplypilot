@@ -25,7 +25,7 @@ Shared by the whole team. Change tokens in one place (`src/app/globals.css`), no
 - Charts and tables: label units, handle empty and loading states (`Skeleton`).
 
 ## Layout
-- Dashboard shell: shadcn `Sidebar` plus a content area. Not built yet.
+- Two layouts. The landing page (`/`) is public and standalone: no sidebar, its own minimal nav. Every dashboard route (`/dashboard`, `/shipments`, `/map`, `/simulator`) uses the shadcn `Sidebar` shell in `src/app/(dashboard)/layout.tsx`. Neither is built yet.
 - Page = title, optional actions, then content. Keep line length under 80 characters for prose.
 
 ## Shipment status presentation
@@ -43,6 +43,17 @@ Colours are semantic tokens (`--status-pending`, `--status-in-transit`, `--statu
 - Both frontend owners (see `TASKS.md`) design with the `frontend-design` skill against this file. No page-specific colours, fonts or radii.
 - Brand direction is drafted by the dashboard owner and reviewed by the tracking owner before page work starts. Later changes need both to agree.
 - Shared pieces live in `src/components/shared/`. Need something new there? Ask its owner instead of copying it.
+
+## Landing page
+Owner: dashboard owner (Person 2). Built with the `frontend-design` skill and the same Brand direction and tokens as the dashboard; the landing page may be more expressive but must feel like the same product.
+
+- Content, in order: minimal nav, hero (headline, short description, primary "Launch Dashboard" button), large product preview (shipment tracking and analytics), three features (real-time tracking, shipment visibility, analytics), optional one-line footer. Nothing else.
+- Nav: wordmark and the "Launch Dashboard" button; at most one anchor link. The button label is always "Launch Dashboard" and always goes to `/dashboard`.
+- Preview: composed from the real shared components with static sample data labelled as sample. No live data, Supabase, API calls or Leaflet. Draw the route rather than embedding a map.
+- Avoid: stock logistics imagery (trucks, containers, globes), gradient washes, identical card grids, invented statistics, logos or testimonials, and the template traits listed in the skill.
+- Motion: one subtle orchestrated entrance on load, nothing scattered; CSS only; disabled under `prefers-reduced-motion`.
+- Responsive from 375 px up, keyboard focus visible, one `h1`, readable contrast in light and dark.
+- The plan (tokens, wireframe, review notes) is recorded here once drafted (task L1).
 
 ## Brand direction (to fill in)
 - Palette (4 to 6 named hex values): _TBD_

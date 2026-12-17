@@ -34,9 +34,11 @@ supabase/**                      migrations, seed notes
 
 ### Person 2 — Frontend Dashboard
 ```
-src/app/layout.tsx  src/app/globals.css  DESIGN.md      design tokens (Brand direction owner)
-src/app/(dashboard)/layout.tsx                           shared shell
-src/app/(dashboard)/page.tsx                             Overview  "/"   (delete src/app/page.tsx)
+src/app/layout.tsx  src/app/globals.css  DESIGN.md      root layout (html, body, providers only), design tokens (Brand direction owner)
+src/app/page.tsx                                         Landing  "/"   (public; replaces the placeholder)
+src/components/landing/**        landing nav, hero, product preview, features, footer
+src/app/(dashboard)/layout.tsx                           dashboard shell with sidebar (never used by "/")
+src/app/(dashboard)/dashboard/page.tsx                   Overview  "/dashboard"
 src/app/(dashboard)/shipments/page.tsx                   Shipment list  "/shipments"
 src/components/layout/**         sidebar, header, nav-items.ts
 src/components/dashboard/**      stat cards, charts
@@ -74,12 +76,18 @@ src/components/simulator/**      controls
 
 ### Person 2 — Frontend Dashboard
 - [ ] **D0** Draft "Brand direction" in `DESIGN.md` with the `frontend-design` skill (palette, type, layout) and the status tokens (section 7). Person 3 reviews before M1.
-- [ ] **D1** Shell: root layout, sidebar (`nav-items.ts` from section 6), header, responsive mobile sheet.
+- [ ] **D1** Dashboard shell in `(dashboard)/layout.tsx`: sidebar (`nav-items.ts` from section 6), header, responsive mobile sheet. Active route rule: an item is active when the path equals its `href` or starts with `href + "/"` (so `/shipments/new` and `/shipments/:id` highlight Shipments, `/dashboard` highlights Overview). The root layout stays free of any sidebar.
 - [ ] **D2** `src/components/shared/`: `StatusBadge`, `EtaText`, `EmptyState`. Deliver early; Person 3 depends on them.
-- [ ] **D3** Overview page: stat cards (total, active, delayed, on-time rate, average delay) from `useShipmentStats`.
+- [ ] **D3** Overview page at `/dashboard`: stat cards (total, active, delayed, on-time rate, average delay) from `useShipmentStats`.
 - [ ] **D4** Overview charts with the shadcn `chart` wrapper (Recharts): shipments by status, created vs delivered for 7 days.
 - [ ] **D5** Shipment list: table with reference, status, origin, destination, ETA; text search, status filter, sort, pagination; row links to `/shipments/:id`; "New shipment" button links to `/shipments/new`.
-- [ ] **D6** Loading (Skeleton), empty and error states on every page you own; responsive check at 375, 768 and 1280 px.
+- [ ] **D6** Loading (Skeleton), empty and error states on every dashboard page you own; responsive check at 375, 768 and 1280 px.
+- [ ] **L1** Landing design plan with the `frontend-design` skill: short token and layout plan (ASCII wireframe, palette, type), reviewed against the brief, recorded in the "Landing page" section of `DESIGN.md`. Uses the Brand direction from D0. *(after D0)*
+- [ ] **L2** `src/app/page.tsx` plus `src/components/landing/`: minimal nav (wordmark, an optional "Features" anchor, "Launch Dashboard" button to `/dashboard`). No dashboard sidebar or layout. Page metadata (title, description).
+- [ ] **L3** Hero: strong headline, one or two sentences of description, primary "Launch Dashboard" button to `/dashboard`.
+- [ ] **L4** Large product preview of shipment tracking and analytics, built from static sample data kept inside `src/components/landing/`. No Supabase, API, hooks or Leaflet on this page (use a drawn route, not a live map). Reuse `StatusBadge` and the shadcn chart wrapper. Mark the data as sample data.
+- [ ] **L5** Feature section with three items only: real-time tracking, shipment visibility, analytics. Optional one-line footer. No pricing, testimonials, logos, FAQ or repeated call-to-action banner.
+- [ ] **L6** Motion and polish: one subtle orchestrated entrance, no per-section fade-ins; CSS only, no new animation package; respects `prefers-reduced-motion`; responsive at 375, 768 and 1280 px; visible keyboard focus; one `h1`.
 
 ### Person 3 — Frontend Tracking
 - [ ] **T0** Review the Brand direction from D0.
@@ -200,26 +208,30 @@ Agreed now so nobody blocks on anyone. `nav-items.ts` (P2) lists exactly these:
 
 | Label | Route | Owner |
 | --- | --- | --- |
-| Overview | `/` | P2 |
+| (no nav item) Landing, public | `/` | P2 |
+| Overview | `/dashboard` | P2 |
 | Shipments | `/shipments` | P2 |
 | Map | `/map` | P3 |
 | Simulator | `/simulator` | P3 |
 | (no nav item) New shipment | `/shipments/new` | P3 |
 | (no nav item) Shipment details | `/shipments/[id]` | P3 |
 
+Layout split: `src/app/page.tsx` sits outside the `(dashboard)` route group, so `/` never gets the sidebar shell. Every other route above lives inside `(dashboard)` and shares its layout. The only changes from the first plan are Overview moving from `/` to `/dashboard` and the new landing page at `/`; all other routes are unchanged. The only entry point from `/` into the app is the "Launch Dashboard" button (`/dashboard`).
+
 ## 7. Dependencies and milestones
 ```
 M0  B0 (types, schemas, fixtures, hooks on fixtures)   D0 brand direction + T0 review   D2 shared components
       ↓ unblocks P2 and P3 to build against fixtures
 M1  B1, B2, B3 real data    D1, D3, D5    T1, T2, T4
-M2  B4, B5 simulator + realtime    D4    T3, T5
-M3  B6 swap to real API    D6, T6    B7 integration + deploy
+M2  B4, B5 simulator + realtime    D4, L1-L5 (landing, static, needs only D0 + D2)    T3, T5
+M3  B6 swap to real API    D6, L6, T6    B7 integration + deploy
 ```
 | Needs | From | For |
 | --- | --- | --- |
 | Types, hooks, fixtures (B0) | P1 | all frontend work |
 | `StatusBadge`, `EtaText`, `EmptyState` (D2) | P2 | T1, T2, T3 |
-| Brand direction and status tokens (D0) | P2, reviewed by P3 | all UI |
+| Brand direction and status tokens (D0) | P2, reviewed by P3 | all UI, including the landing page (L1) |
+| Nothing from P1 or P3 | | The landing page (L1-L6) uses only static data, `StatusBadge` and the chart wrapper, so it never waits on the backend |
 | Demo branches list `demo-data.ts` (B4) | P1 | T4, T5 (use a temporary local list until then) |
 | Working simulator and Realtime (B4, B5) | P1 | T1, T3, T5 live behaviour |
 
@@ -242,6 +254,10 @@ Status presentation (colour, icon, label per status) is defined once in `DESIGN.
 - List: search by reference and by city, each status filter, sorting and pagination give correct rows; empty result shows an empty state.
 - Layout works with keyboard navigation, shows the active nav item and collapses on mobile.
 - `DESIGN.md` Brand direction is filled in and the list, cards and charts use only its tokens.
+- Sidebar links go to `/dashboard`, `/shipments`, `/map` and `/simulator`; the active item is correct on each, including `/shipments/new` and `/shipments/:id` (Shipments active, Overview not).
+- Landing page (`/`): "Launch Dashboard" in the nav and hero opens `/dashboard`; no sidebar or dashboard layout is rendered on `/`; the browser network tab shows no Supabase or `/api` calls on `/`; `/` builds as a static page.
+- Landing content: hero with headline and short description, a large tracking-and-analytics preview, three features and nothing else; no invented statistics, customer logos or testimonials; preview data is labelled as sample.
+- Landing quality: no horizontal scroll at 375 px; keyboard focus visible; with reduced motion on there is no animation; one `h1`; contrast readable in light and dark; the page follows `DESIGN.md` and has none of the template traits the `frontend-design` skill warns about (generic logistics imagery, gradient washes, identical card grids).
 
 ### Person 3
 - Map shows every shipment, markers move without refresh, popup links to details, map renders correctly after navigating away and back (no SSR or double-init errors).
@@ -250,7 +266,7 @@ Status presentation (colour, icon, label per status) is defined once in `DESIGN.
 - Simulator buttons each work, errors (such as nothing to delay) are shown readably, auto-run stops when the page is left.
 
 ### Checkpoint 1 end-to-end (all, in M3)
-1. Open the deployed app on two devices.
+1. Open the deployed app on two devices. `/` shows the landing page without a sidebar; "Launch Dashboard" opens `/dashboard`.
 2. Seed on `/simulator`, create a shipment on `/shipments/new`; it appears in the list and on the map on both devices.
 3. Turn on auto-run: markers move, statuses change, dashboard numbers and charts update on both devices without refresh.
 4. Inject a delay: the status turns delayed and the ETA moves later on the list, map and details page.

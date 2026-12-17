@@ -14,6 +14,30 @@ Build an intelligent supply chain management platform for Dunder Mifflin, starti
 - Shipment tracking history.
 - Simulator to generate shipment movements and delays using demo data.
 
+### Public Landing Page (team scope addition to Checkpoint 1)
+A public marketing page at `/` that introduces the product and sends visitors to the dashboard.
+
+- Premium, minimal, modern SaaS design, built with the `frontend-design` skill and `DESIGN.md`.
+- Minimal navigation bar.
+- Strong hero headline and short product description.
+- Primary "Launch Dashboard" button that opens `/dashboard`.
+- Large product preview showing shipment tracking and analytics (static sample data).
+- Feature section highlighting real-time tracking, shipment visibility and analytics.
+- Subtle animations and a responsive layout.
+- Avoid generic logistics templates, excessive gradients and unnecessary sections.
+- Does not use the dashboard sidebar or dashboard layout.
+
+### Routes
+| Route | Page |
+| --- | --- |
+| `/` | Landing page (public) |
+| `/dashboard` | Dashboard overview |
+| `/shipments` | Shipment list |
+| `/shipments/new` | Create shipment |
+| `/shipments/[id]` | Shipment details and tracking history |
+| `/map` | Live tracking map |
+| `/simulator` | Simulator |
+
 ## Tech Stack
 - Next.js — frontend and backend
 - TypeScript
