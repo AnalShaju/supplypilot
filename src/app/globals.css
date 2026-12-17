@@ -173,6 +173,7 @@
   }
 }
 .landing-nav{border-top:2px solid var(--primary);border-bottom:1px solid var(--border)}
+.landing :is(a,button):focus-visible{outline:2px solid var(--ring);outline-offset:3px}
 .landing-nav nav{max-width:1250px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:17px 5%}
 .features-link{font-size:14px;color:var(--chart-2)}
 .landing .pilot-action,.landing .pilot-secondary{gap:10px;min-height:44px;padding-inline:20px}
