@@ -57,3 +57,8 @@ Record significant changes and decisions. Newest first.
 - Decision: kept Next.js's generated agent-rules blocks inside `AGENTS.md`, because `next dev` re-adds them otherwise.
 - Decision: the shadcn CLI generated `cn` imports from the `cn` npm package (shadcn-maintained) instead of `clsx` + `tailwind-merge`. Left as generated.
 - Not done: `PRD.md` was not in the repo, so it could not be preserved. `CHECKPOINTS.md` and the `TASKS.md` assignments are templates awaiting official content. (Resolved in the PRD entry above.)
+
+## Checkpoint 1 implementation
+Added a three-view static landing preview, connected the dashboard and shipment list, and implemented shipment creation, tracking history, Leaflet maps and simulator controls. Added a persistent local demo store, server-side ETA calculations, API validation and a Supabase migration with transactional updates.
+
+Verified lint, TypeScript and the production build. Local API checks covered creation, filtering, simulator operations, ETA increases, delivery history and 400/404/409 responses. Hosted Supabase and Vercel acceptance remain open.

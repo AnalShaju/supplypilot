@@ -279,3 +279,6 @@ Status presentation (colour, icon, label per status) is defined once in `DESIGN.
 
 ## 9. Done so far
 - [x] **F0** Project foundation (Next.js, shadcn/ui, deps, docs, skills). See `CHANGELOG.md`.
+
+## Local verification
+The working implementation includes all seven routes. The production build, lint, type checking and local API lifecycle checks passed. The landing preview and populated dashboard were inspected in the browser. Hosted Supabase, cross-device deployment and the full responsive acceptance matrix are pending.

@@ -52,3 +52,11 @@ See `.env.example`. Only `NEXT_PUBLIC_*` values reach the browser. Keep `SUPABAS
 
 ## Notes
 - Leaflet needs `window`; render maps in a client component loaded with `next/dynamic` and `ssr: false`, and import `leaflet/dist/leaflet.css` there.
+
+## Running the shipment tracker
+
+Run `npm install`, `npm run build`, then `npm start`. For development, run `npm run dev`.
+
+With no Supabase variables configured, the local server initializes twelve demo shipments on first access and persists changes in `.supplypilot/shipments.json`. Browser views refresh every three seconds. The simulator advances shipments while its page is open.
+
+For a hosted instance, apply `supabase/migrations/001_dispatch.sql` to a fresh Supabase project and set the three variables from `.env.example` in the deployment environment. The hosted adapter commits shipment changes and events together and the tracking hooks subscribe to Supabase Realtime. Use the simulator to seed a fresh database.
