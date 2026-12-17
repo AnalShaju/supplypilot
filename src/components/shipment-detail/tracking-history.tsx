@@ -1,5 +1,6 @@
 import { CircleCheck, MapPin, Package, Play, TriangleAlert, Truck } from "lucide-react"
 import { useShipmentEvents } from "@/hooks/shipments"
+import { formatShipmentDate } from "@/components/shared/eta-text"
 import { statuses } from "@/components/map/status"
 import { Button } from "@/components/ui/button"
 import styles from "./history.module.css"
@@ -37,9 +38,7 @@ export default function TrackingHistory({ id }: { id: string }) {
                   {index === 0 && <span className={styles.latest}>Latest</span>}
                   <div className={styles.message}>{event.message}</div>
                 </div>
-                <time dateTime={event.createdAt}>{new Date(event.createdAt).toLocaleString(undefined, {
-                  month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit", second: "2-digit",
-                })}</time>
+                <time dateTime={event.createdAt}>{formatShipmentDate(event.createdAt, true)}</time>
               </li>
             )
           })}

@@ -4,6 +4,7 @@ import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from "leaflet
 import { MapContainer, Marker, Popup, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet"
 import { Expand, Shrink, Layers, Search, Maximize } from "lucide-react"
 import { useMapTheme } from "./map-theme"
+import { EtaText } from "@/components/shared/eta-text"
 import { statuses } from "./status"
 import type { Shipment } from "@/types/shipment"
 export type MapShipment = Pick<Shipment, "id" | "reference" | "status" | "currentLocation" | "origin" | "destination" | "progress" | "eta">
@@ -21,15 +22,15 @@ function Summary({ item }: { item: MapShipment }) {
       </span>
       <span>{item.origin.name} → {item.destination.name}</span>
       {item.status !== "delivered" && <span className="text-xs text-muted-foreground">
-        ETA {new Date(item.eta).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
+        ETA <EtaText eta={item.eta} />
       </span>}
       <span data-progress=""><span><span style={{width: Math.round(item.progress * 100) + "%", background: color}} /></span>{Math.round(item.progress * 100)}%</span>
     </span>
   )
 }
 
-function Pin({ item, active, select, demo }: {
-  item: MapShipment; active: boolean; select: (id: string | null) => void; demo: boolean
+function Pin({ item, active, select }: {
+  item: MapShipment; active: boolean; select: React.Dispatch<React.SetStateAction<string | null>>
 }) {
   const marker = useRef<LeafletMarker>(null)
   const [element] = useState(() => document.createElement("span"))
@@ -44,7 +45,7 @@ function Pin({ item, active, select, demo }: {
   return (
     <Marker ref={marker} zIndexOffset={active ? 1000 : 0} position={item.currentLocation} icon={icon}
       title={item.reference + " · " + label}
-      eventHandlers={{ popupopen: () => select(item.id), popupclose: () => { if (active) select(null) } }}>
+      eventHandlers={{ popupopen: () => select(item.id), popupclose: () => select(current => current === item.id ? null : current) }}>
       {createPortal(
         <span data-pin="" data-active={active} className="flex size-9 items-center justify-center rounded-full border-2 border-background text-background shadow-sm"
           style={{ backgroundColor: color }}>
@@ -53,7 +54,7 @@ function Pin({ item, active, select, demo }: {
         </span>, element)}
       <Popup>
         <Summary item={item} />
-        {!demo && <Link data-details="" href={"/shipments/" + item.id}>View details</Link>}
+        <Link data-details="" href={"/shipments/" + item.id}>View details</Link>
       </Popup>
     </Marker>
   )
@@ -64,19 +65,19 @@ function Viewport({ items }: { items: MapShipment[] }) {
   const points = items.flatMap(item => [item.origin, item.destination]).map<LatLngTuple>(p => [p.lat, p.lng])
   const bounds = JSON.stringify(points)
   useEffect(() => {
-    const fit = () => map.fitBounds(JSON.parse(bounds), { paddingTopLeft: [65, 112], paddingBottomRight: [65, 64], maxZoom: 10, animate: false })
+    const fit = () => map.fitBounds(JSON.parse(bounds), { paddingTopLeft: [32, 80], paddingBottomRight: [32, 45], maxZoom: 10, animate: false })
     fit()
     const observer = new ResizeObserver(() => { map.invalidateSize(); fit() })
     observer.observe(map.getContainer())
     return () => observer.disconnect()
   }, [bounds, map])
   return <Button data-fit="" size="sm" variant="outline"
-    onClick={() => map.fitBounds(points, { paddingTopLeft: [65, 112], paddingBottomRight: [65, 64], maxZoom: 10, animate: false })}>
+    onClick={() => map.fitBounds(points, { paddingTopLeft: [32, 80], paddingBottomRight: [32, 45], maxZoom: 10, animate: false })}>
     <Maximize />Fit routes
   </Button>
 }
 
-export default function ShipmentMap({ shipments, demo = false }: { shipments: MapShipment[]; demo?: boolean }) {
+export default function ShipmentMap({ shipments }: { shipments: MapShipment[] }) {
   const canvas = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(false)
   const theme = useMapTheme()
@@ -123,7 +124,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
           {items.map(item => <button key={item.id} aria-pressed={selected === item.id}
             className="block w-full cursor-pointer p-4 text-left hover:bg-muted focus-visible:outline-offset-[-3px] aria-pressed:bg-muted"
             onClick={() => {
-              select(item.id === selected ? null : item.id)
+              select(current => current === item.id ? null : item.id)
               if (item.id !== selected) canvas.current?.scrollIntoView({ block: "nearest" })
             }}>
             <Summary item={item} />
@@ -158,7 +159,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
                 <Tooltip permanent direction="bottom" offset={[0, 9]}>{point.name}</Tooltip>
               </CircleMarker>)}
             </>}
-            {items.map(item => <Pin key={item.id} item={item} active={selected === item.id} select={select} demo={demo} />)}
+            {items.map(item => <Pin key={item.id} item={item} active={selected === item.id} select={select} />)}
           </MapContainer>
         </div>
       </div>}

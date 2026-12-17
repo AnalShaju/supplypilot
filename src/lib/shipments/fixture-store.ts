@@ -1,5 +1,6 @@
 import { DEMO_BRANCHES, DEMO_CARGO, DELAY_REASONS } from "@/lib/simulator/demo-data";
 import { computeEta, interpolate } from "@/lib/shipments/eta";
+import { getBranchByPlaceName } from "@/lib/inventory/catalog";
 import { ApiClientError } from "@/lib/shipments/errors";
 import { buildFixtures, makeEvent } from "@/lib/shipments/fixtures";
 import {
@@ -17,6 +18,7 @@ import type {
   SeedResult,
   Shipment,
   ShipmentEvent,
+  ShipmentEventType,
   ShipmentListQuery,
   ShipmentStats,
   TickResult,
@@ -25,21 +27,78 @@ import type {
 /**
  * In-memory stand-in for the API, used until B6 swaps in real fetch calls.
  * It enforces the same validation and error codes as the contract in TASKS.md.
- * State is per browser tab, so it is NOT shared across devices.
+ * State is saved per browser tab for reloads and is not shared across devices.
  */
 let initial: ReturnType<typeof buildFixtures> | null = null;
 let shipments: Shipment[] = [];
 let events: ShipmentEvent[] = [];
 const listeners = new Set<() => void>();
+const storageKey = "supplypilot:shipment-demo:v1";
+
+function persist() {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(storageKey, JSON.stringify({ shipments, events }));
+  } catch {
+    // Keep the demo working in memory if browser storage is unavailable.
+  }
+}
+
+/** Notification for every shipment event written, delivered after the whole operation finishes. */
+export interface ShipmentChange {
+  type: ShipmentEventType;
+  shipment: Shipment; // snapshot at the time of the event
+}
+const observers = new Set<(change: ShipmentChange) => void>();
+let queued: ShipmentChange[] = [];
+
+/** Lets the inventory store react to delays, deliveries and new shipments (the fixture-mode twin of B13). */
+export function observeShipments(observer: (change: ShipmentChange) => void): () => void {
+  observers.add(observer);
+  return () => {
+    observers.delete(observer);
+  };
+}
+
+function record(s: Shipment, type: ShipmentEventType, message: string, at: Date) {
+  events.push(makeEvent(s, type, message, at));
+  queued.push({ type, shipment: { ...s } });
+}
+
+/** Tell observers, then subscribers. Call once at the end of every write. */
+function flush() {
+  const batch = queued;
+  queued = [];
+  for (const change of batch) observers.forEach((o) => o(change));
+  emit();
+}
 
 function ensureLoaded() {
   if (!initial) {
     initial = buildFixtures();
     shipments = initial.shipments;
     events = initial.events;
+    if (typeof window !== "undefined") {
+      try {
+        const raw = sessionStorage.getItem(storageKey);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (Array.isArray(saved.shipments) && Array.isArray(saved.events)) {
+            shipments = saved.shipments;
+            events = saved.events;
+          }
+        }
+      } catch {
+        // Use the initial demo fixtures if there is no readable saved state.
+      }
+      persist();
+    }
   }
 }
-const emit = () => listeners.forEach((l) => l());
+const emit = () => {
+  persist();
+  listeners.forEach((listener) => listener());
+};
 
 export function subscribe(listener: () => void): () => void {
   listeners.add(listener);
@@ -71,7 +130,10 @@ function recompute(s: Shipment, now: Date) {
   s.updatedAt = now.toISOString();
 }
 
-function insertShipment(input: CreateShipmentInput): Shipment {
+function insertShipment(
+  input: CreateShipmentInput,
+  opts: { inTransitAt?: number } = {},
+): Shipment {
   const now = new Date();
   const shipment: Shipment = {
     id: crypto.randomUUID(),
@@ -88,10 +150,17 @@ function insertShipment(input: CreateShipmentInput): Shipment {
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
     deliveredAt: null,
+    productId: input.productId ?? null,
   };
   recompute(shipment, now);
   shipments.push(shipment);
-  events.push(makeEvent(shipment, "created", `Shipment ${shipment.reference} created`, now));
+  record(shipment, "created", `Shipment ${shipment.reference} created`, now);
+  if (opts.inTransitAt !== undefined) {
+    shipment.status = "in_transit";
+    shipment.progress = opts.inTransitAt;
+    recompute(shipment, now);
+    record(shipment, "departed", `Departed ${shipment.origin.name}`, now);
+  }
   return shipment;
 }
 
@@ -159,7 +228,7 @@ export function createShipment(input: CreateShipmentInput): Shipment {
     throw new ApiClientError("VALIDATION_ERROR", "Check the highlighted fields", zodIssuesToFields(parsed.error));
   }
   const created = insertShipment(parsed.data);
-  emit();
+  flush();
   return { ...created };
 }
 
@@ -179,7 +248,7 @@ export function seed(count?: number): SeedResult {
       destination,
     });
   }
-  emit();
+  flush();
   return { created: parsed.data.count };
 }
 
@@ -194,12 +263,12 @@ export function tick(): TickResult {
     if (s.status === "pending") {
       s.status = "in_transit";
       recompute(s, now);
-      events.push(makeEvent(s, "departed", `Departed ${s.origin.name}`, now));
+      record(s, "departed", `Departed ${s.origin.name}`, now);
     } else if (s.status === "delayed") {
       if (Math.random() < 0.5) {
         s.status = "in_transit";
         recompute(s, now);
-        events.push(makeEvent(s, "resumed", "Back on route", now));
+        record(s, "resumed", "Back on route", now);
       } else {
         continue;
       }
@@ -210,26 +279,24 @@ export function tick(): TickResult {
         s.deliveredAt = now.toISOString();
         recompute(s, now);
         s.eta = s.deliveredAt;
-        events.push(makeEvent(s, "delivered", `Delivered to ${s.destination.name}`, now));
+        record(s, "delivered", `Delivered to ${s.destination.name}`, now);
         result.delivered += 1;
       } else if (Math.random() < 0.1) {
         const minutes = round15(30 + Math.random() * 90);
         s.status = "delayed";
         s.delayMinutes += minutes;
         recompute(s, now);
-        events.push(makeEvent(s, "delayed", `Delayed ${minutes} min: ${pick(DELAY_REASONS)}`, now));
+        record(s, "delayed", `Delayed ${minutes} min: ${pick(DELAY_REASONS)}`, now);
         result.delayed += 1;
       } else {
         recompute(s, now);
-        events.push(
-          makeEvent(s, "moved", `In transit, ${Math.round(s.progress * 100)}% of route covered`, now),
-        );
+        record(s, "moved", `In transit, ${Math.round(s.progress * 100)}% of route covered`, now);
       }
     }
     result.updated += 1;
   }
 
-  if (result.updated) emit();
+  if (result.updated) flush();
   return result;
 }
 
@@ -260,8 +327,8 @@ export function delay(opts: { shipmentId?: string; minutes?: number } = {}): Shi
   target.status = "delayed";
   target.delayMinutes += minutes;
   recompute(target, now);
-  events.push(makeEvent(target, "delayed", `Delayed ${minutes} min: ${pick(DELAY_REASONS)}`, now));
-  emit();
+  record(target, "delayed", `Delayed ${minutes} min: ${pick(DELAY_REASONS)}`, now);
+  flush();
   return { ...target };
 }
 
@@ -270,6 +337,42 @@ export function reset(): ResetResult {
   const deleted = shipments.length;
   shipments = [];
   events = [];
-  emit();
+  flush();
   return { deleted };
 }
+
+// ---- helpers for the inventory store (Checkpoint 2) --------------------------
+
+/** All shipments, copied. */
+export function allShipments(): Shipment[] {
+  ensureLoaded();
+  return shipments.map((s) => ({ ...s }));
+}
+
+/**
+ * Creates a shipment without validation, optionally already in transit.
+ * Used by the inventory seed for its scenario shipment. Does not notify; the caller does via `announce()`.
+ */
+export function createShipmentInternal(input: CreateShipmentInput, opts?: { inTransitAt?: number }): Shipment {
+  ensureLoaded();
+  return { ...insertShipment(input, opts) };
+}
+
+/** Removes every shipment that restocks a product (productId set), with its events. */
+export function deleteRestockShipments(): number {
+  ensureLoaded();
+  const ids = new Set(shipments.filter((s) => s.productId !== null).map((s) => s.id));
+  shipments = shipments.filter((s) => !ids.has(s.id));
+  events = events.filter((e) => !ids.has(e.shipmentId));
+  return ids.size;
+}
+
+/** Notify subscribers after internal changes (drops queued observer notifications). */
+export function announce() {
+  queued = [];
+  emit();
+}
+
+/** Destination branch id of a shipment, derived from its destination name. */
+export const destinationBranchId = (s: Shipment): string | null =>
+  s.productId ? (getBranchByPlaceName(s.destination.name)?.id ?? null) : null;

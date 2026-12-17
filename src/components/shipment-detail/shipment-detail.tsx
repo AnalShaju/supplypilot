@@ -1,3 +1,5 @@
+import { liveShipmentData } from "@/lib/shipments/mode"
+import { formatShipmentDate } from "@/components/shared/eta-text"
 import TrackingHistory from "./tracking-history"
 import { CreationNotice } from "@/components/shipment-form/creation-notice"
 import dynamic from "next/dynamic"
@@ -12,10 +14,6 @@ const RouteMap = dynamic(() => import("./route-map"), {
   ssr: false, loading: () => <p>Loading route…</p>,
 })
 
-function date(value: string) {
-  return new Date(value).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })
-}
-
 export default function ShipmentDetail({ id }: { id: string }) {
   const { data, isLoading, error, refetch } = useShipment(id)
   const status = data && statuses[data.status]
@@ -27,7 +25,7 @@ export default function ShipmentDetail({ id }: { id: string }) {
       error ? <section role="alert"><h1>Could not load shipment</h1>
         <Button onClick={refetch}>Try again</Button></section> :
       !data || !status ? <section><h1>Shipment not found</h1>
-        <p>This ID is unknown or the demo session expired. Choose a shipment on the map.</p></section> :
+        <p>This shipment may have been deleted or the ID may be incorrect. Choose a shipment on the map.</p></section> :
       <>
         <CreationNotice id={id} reference={data.reference} />
         <header><h1>{data.reference}</h1>
@@ -48,13 +46,13 @@ export default function ShipmentDetail({ id }: { id: string }) {
           <dl>
             <div><dt>Progress</dt><dd>{percent}%</dd></div>
             <div><dt>{data.deliveredAt ? "Delivered" : "Estimated arrival"}</dt>
-              <dd>{date(data.deliveredAt ?? data.eta)}</dd></div>
+              <dd>{formatShipmentDate(data.deliveredAt ?? data.eta)}</dd></div>
             <div><dt>Total delay</dt><dd>{data.delayMinutes ? data.delayMinutes + " min" : "No delay"}</dd></div>
           </dl>
           <RouteMap shipment={data} />
         </section>
         <TrackingHistory id={id} />
-        <footer>Demo data · Updated {date(data.updatedAt)}</footer>
+        <footer>{liveShipmentData ? "Connected data" : "Demo data"} · Updated {formatShipmentDate(data.updatedAt)}</footer>
       </>}
   </main>
 }

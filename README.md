@@ -1,6 +1,6 @@
 # SupplyPilot
 
-Hackathon project by a team of three. This repository currently contains the **project foundation only**; no product features are built yet.
+Hackathon project by a team of three. The shipment tracker includes dashboards, shipment search, a creation form, tracking maps, event history and simulator controls.
 
 ## Stack
 Next.js (App Router) · TypeScript · Tailwind CSS v4 · shadcn/ui · Recharts · Lucide React · Supabase · Leaflet and React Leaflet · Zod · npm
@@ -10,7 +10,6 @@ Requires Node.js 20 or newer (developed on 24) and npm.
 
 ```bash
 npm install
-cp .env.example .env.local   # then fill in your Supabase values
 npm run dev                  # http://localhost:3000
 ```
 
@@ -38,7 +37,7 @@ src/
 ```
 
 ## Environment
-See `.env.example`. Only `NEXT_PUBLIC_*` values reach the browser. Keep `SUPABASE_SERVICE_ROLE_KEY` server-side and never commit `.env.local`.
+Without Supabase credentials, the shipment pages run in demo mode with shared records saved for the current browser tab. With the public URL and anon key plus the server-only service role key configured, shipment operations use the team API and Supabase Realtime. Apply the shipment migration before connecting the database. See `.env.example`. Only `NEXT_PUBLIC_*` values reach the browser. Keep `SUPABASE_SERVICE_ROLE_KEY` server-side and never commit `.env.local`.
 
 ## Team docs
 | File | Purpose |

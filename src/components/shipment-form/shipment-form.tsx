@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button"
 import { DEMO_BRANCHES, DEMO_CARGO } from "@/lib/simulator/demo-data"
 import { createShipmentInputSchema } from "@/lib/shipments/schemas"
 import { ApiClientError, createShipment } from "@/lib/shipments/client"
+import { liveShipmentData } from "@/lib/shipments/mode"
 import { markCreated } from "./creation-notice"
 import styles from "./form.module.css"
 
@@ -73,7 +74,7 @@ export default function ShipmentForm() {
   return <main className={styles.page}>
     <Link href="/map"><ArrowLeft size={16} />Shipment map</Link>
     <h1>New shipment</h1>
-    <p>Demo shipments are available in this tab until you refresh.</p>
+    <p>{liveShipmentData ? "Choose the cargo and delivery branches." : "Demo shipments are saved in this browser tab."}</p>
     <form onSubmit={submit} noValidate aria-busy={saving}>
       <fieldset disabled={saving}>
         <legend><Package size={18} />Cargo</legend>

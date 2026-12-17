@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { liveShipmentData } from "@/lib/shipments/mode";
 import { usePathname } from "next/navigation";
 import { Sidebar, SidebarHeader, SidebarContent, SidebarInset, SidebarTrigger, useSidebar } from "@/components/ui/sidebar";
 import { navItems } from "./nav-items";
@@ -29,11 +30,12 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           </nav>
         </SidebarContent>
       </Sidebar>
-      <SidebarInset className="min-w-0">
+      <SidebarInset className="min-w-0 overflow-x-clip">
         <header className="flex h-16 items-center gap-4 border-b px-4 text-sm sm:px-8">
           <SidebarTrigger /><span className="border-l pl-4 text-muted-foreground">{active?.label}</span>
+          <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">{liveShipmentData ? "Connected data" : "Demo mode"}</span>
         </header>
-        <div className="mx-auto grid w-full max-w-7xl gap-6 px-4 py-7 md:px-8 md:py-10">{children}</div>
+        <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-4 py-7 md:px-8 md:py-10">{children}</div>
       </SidebarInset>
     </>
   );

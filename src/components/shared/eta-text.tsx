@@ -1,5 +1,13 @@
+export function formatShipmentDate(value: string, includeSeconds = false) {
+  const date = new Date(value);
+  if (!Number.isFinite(date.getTime())) return "Unavailable";
+  return new Intl.DateTimeFormat("en-US", {
+    dateStyle: "medium",
+    timeStyle: includeSeconds ? "medium" : "short",
+    timeZone: "UTC",
+  }).format(date) + " UTC";
+}
+
 export function EtaText({ eta }: { eta: string }) {
-  const date = new Date(eta);
-  if (!Number.isFinite(date.getTime())) return <span>ETA unavailable</span>;
-  return <time dateTime={eta}>{new Intl.DateTimeFormat("en-US", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }).format(date)} UTC</time>;
+  return <time dateTime={eta}>{formatShipmentDate(eta)}</time>;
 }
