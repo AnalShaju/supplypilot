@@ -37,7 +37,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">{liveShipmentData ? "Connected data" : "Demo mode"}</span>
         </header>
         <div className={isMapPage
-          ? "flex h-[calc(100dvh-4rem)] min-h-[440px] min-w-0 w-full flex-col p-3 md:p-5"
+          ? "flex h-[calc(100dvh-4rem)] min-h-[540px] min-w-0 w-full flex-col p-3 md:p-5"
           : "mx-auto grid w-full max-w-7xl min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-4 py-7 md:px-8 md:py-10"}>
           {children}
         </div>

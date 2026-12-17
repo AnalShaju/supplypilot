@@ -119,7 +119,7 @@ Checkpoint 1. The Checkpoint 2 checklists are in section 9.3.
 - [x] **T3** Tracking history timeline from `useShipmentEvents`, newest first, updates live.
 - [x] **T4** `/shipments/new`: form (cargo, quantity, origin, destination) with zod validation and field errors, calls `createShipment`, toast, redirect to `/shipments/:id`. Origin and destination chosen from a preset list of demo branches (from `src/lib/simulator/demo-data.ts`, exported by P1).
 - [x] **T5** `/simulator`: buttons for seed, one tick, inject delay, reset (confirm dialog); auto-run toggle that calls `tick` every 3 s while the page is open; shows last result and errors.
-- [ ] **T6** Loading, empty and error states; responsive check at 375, 768 and 1280 px.
+- [ ] **T6** Loading, empty and error states verified with rendered-state checks. Browser checks at 375, 768 and 1280 px remain pending.
 
 ## 4. Shared TypeScript types (owner: Person 1, file `src/types/shipment.ts`)
 Changes need agreement from all three.

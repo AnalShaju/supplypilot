@@ -104,6 +104,7 @@ export default function ShipmentForm() {
         </div>
       </fieldset>
       {message("form")}
+      <span className="sr-only" role="status">{saving ? "Creating shipment…" : ""}</span>
       <footer>
         <Link href="/map">Cancel</Link>
         <Button type="submit" disabled={saving}>{saving ? "Creating…" : "Create shipment"}</Button>

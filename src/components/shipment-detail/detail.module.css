@@ -38,3 +38,15 @@
 }
 .page [data-route-map] { position: relative; isolation: isolate; }
 .page [data-route-map] > button { position: absolute; z-index: 600; right: 12px; top: 0; background: var(--charcoal); color: var(--background); padding: 10px; cursor: pointer; }
+
+.page [data-route-notice] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px var(--space);
+  font-size: 13px;
+}
+.page [data-route-notice] button { margin-top: 0; }
+.page header, .page dd, .page p { overflow-wrap: anywhere; }

@@ -52,7 +52,7 @@ function Pin({ item, active, select }: {
           <Icon size={19} strokeWidth={2.5} />
           {!active && <span data-reference="">{item.reference}</span>}
         </span>, element)}
-      <Popup>
+      <Popup maxWidth={230} maxHeight={140}>
         <Summary item={item} />
         <Link data-details="" href={"/shipments/" + item.id}>View details</Link>
       </Popup>
@@ -133,14 +133,15 @@ export default function ShipmentMap({ shipments }: { shipments: MapShipment[] })
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<string>("all")
   const [selected, select] = useState<string | null>(null)
-  const [tileError, setTileError] = useState(false)
+  const [tileErrors, setTileErrors] = useState(0)
+  const [tileAttempt, setTileAttempt] = useState(0)
   const matches = shipments.filter(item =>
     [item.reference, item.origin.name, item.destination.name].some(value =>
       value.toLowerCase().includes(query.trim().toLowerCase())))
   const items = matches.filter(item => filter === "all" || filter === item.status)
   const active = items.find(item => item.id === selected)
   return (
-    <div className={theme.className} data-panel="" data-expanded={expanded}>
+    <div className={theme.className} data-panel="" data-expanded={expanded && items.length > 0}>
       <div data-filters="">
         <label data-search="">
           <Search size={16} />
@@ -156,7 +157,7 @@ export default function ShipmentMap({ shipments }: { shipments: MapShipment[] })
         })}
       </div>
       {!items.length ? <div role="status" className="p-8 text-center text-sm">
-        {shipments.length ? <>No matching shipments. <Button variant="outline" onClick={() => { setQuery(""); setFilter("all") }}>Clear filters</Button></> : "Create a shipment to see its location here."}
+        {shipments.length ? <>No matching shipments. <Button variant="outline" onClick={() => { setQuery(""); setFilter("all") }}>Clear filters</Button></> : <>No shipments to track. <Link className="underline" href="/shipments/new">Create a shipment</Link> to see it on the map.</>}
       </div> :
       <div data-layout="">
         <div data-list="">
@@ -177,14 +178,18 @@ export default function ShipmentMap({ shipments }: { shipments: MapShipment[] })
             <Button aria-label={expanded ? "Exit expanded map" : "Expand map"} title={expanded ? "Exit expanded map" : "Expand map"}
               onClick={() => setExpanded(!expanded)}>{expanded ? <Shrink /> : <Expand />}</Button>
           </div>
-          {tileError && <div role="alert" className="absolute inset-x-0 bottom-6 z-[600] bg-background p-2 text-center text-sm">
-            Map tiles unavailable. Check your connection and reload.
+          {tileErrors > 0 && <div data-tile-notice="" role="status">
+            Some map tiles could not load. Shipment markers are still available.
+            <Button variant="outline" size="sm" onClick={() => {
+              setTileErrors(0)
+              setTileAttempt(value => value + 1)
+            }}>Retry tiles</Button>
           </div>}
           <MapContainer data-map=""
             zoomSnap={0.25} center={[42,-76]} zoom={6} fadeAnimation={false}>
-            <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+            <TileLayer key={tileAttempt} url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-              eventHandlers={{ tileerror: () => setTileError(true), tileload: () => setTileError(false) }} />
+              eventHandlers={{ tileerror: () => setTileErrors(value => value + 1) }} />
             <Viewport items={active ? [active] : items} visibleItems={items} clearSelection={() => select(null)} />
             {!active && items.map(item => (
               <Polyline key={item.id} positions={[item.origin, item.destination]} interactive={false}

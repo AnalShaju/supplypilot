@@ -124,3 +124,4 @@ Record significant changes and decisions. Newest first.
 - T4: Added shipment creation from the map with shared validation, branch choices, success notification and details redirect. Verified consecutive demo submissions.
 - Merged the landing and dashboard frontend into tracking. Added a Suspense boundary around the pathname-aware dashboard shell for dynamic shipment routes.
 - Integrated the full shipment tracker: wired dashboard and list to shared data, made map playback operate on the same shipments, added simulator controls, saved demo state for reloads, and enabled shipment API/Realtime when configured. Merged latest main backend and corrected Tailwind compilation with PostCSS and local Geist fonts. Supabase cross-device testing awaits local project credentials.
+- T6: Added map tile retry and empty-map recovery, simulator loading and error states, and safer delay selection. Render checks and production build passed. Exact viewport browser checks remain open.

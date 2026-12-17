@@ -11,7 +11,7 @@ import { Button } from "@/components/ui/button"
 import styles from "./detail.module.css"
 
 const RouteMap = dynamic(() => import("./route-map"), {
-  ssr: false, loading: () => <p>Loading route…</p>,
+  ssr: false, loading: () => <p role="status">Loading route…</p>,
 })
 
 export default function ShipmentDetail({ id }: { id: string }) {

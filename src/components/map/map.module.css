@@ -249,3 +249,21 @@
 .screen [data-expanded=true] [data-layout] { display: flex; flex: 1; }
 .screen [data-expanded=true] [data-list], .screen [data-expanded=true] [data-filters] { display: none; }
 .screen [data-expanded=true] [data-canvas] { flex: 1; }
+
+.screen [data-canvas] [data-tile-notice] {
+  position: absolute;
+  inset-inline: 8px;
+  bottom: 24px;
+  z-index: 600;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 6px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--curve);
+  font-size: 12px;
+}
+.screen [data-summary] { overflow-wrap: anywhere; }
+.screen [data-status] { white-space: nowrap; }
