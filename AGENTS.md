@@ -31,7 +31,7 @@ For every task:
 - Document what changed and why in `CHANGELOG.md`.
 
 ## Engineering Rules
-- Use the `frontend-design` skill for UI tasks (`.claude/skills/frontend-design/`, mirrored in `.agents/skills/frontend-design/`).
+- **Before implementing any frontend task:** (1) read `DESIGN.md`, (2) inspect the relevant images in `design-references/` (`herooo.png` for the landing page, `dashbord.jpg` for dashboard screens), (3) use the `frontend-design` skill (`.claude/skills/frontend-design/`, mirrored in `.agents/skills/frontend-design/`). The images are inspiration, not exact copies. Say in your plan that you did all three.
 - Follow `DESIGN.md`.
 - Reuse existing components (`src/components/ui/` first).
 - Avoid overengineering.

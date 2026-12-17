@@ -2,6 +2,18 @@
 
 Record significant changes and decisions. Newest first.
 
+## 2026-12-17: Design references wired in (docs only)
+- Reference images are now in `design-references/` as `herooo.png` and `dashbord.jpg` (not the names first planned). Updated the links in `DESIGN.md` and `TASKS.md` to match, and removed the "images missing" note.
+- `DESIGN.md`: added what each image shows and what we take or leave (for example no announcement pill, no coloured feature icons, no gradient chart fill, no invented trend percentages).
+- `AGENTS.md`: added the standing rule that every frontend task starts by reading `DESIGN.md`, inspecting the reference images and using the `frontend-design` skill.
+
+## 2026-12-17: Visual references and shared design rules (docs only)
+- `DESIGN.md`: recorded the Dub-inspired landing reference and the minimal monochrome dashboard reference, plus shared rules (Geist, primary `#171717`, background `#FFFFFF`, sidebar `#F7F7F7`, border `#E5E5E5`, muted `#737373`, radius 6 to 8px). Colour is reserved for shipment status; charts that are not about status are monochrome.
+- `TASKS.md`: D0 now means applying these tokens to `globals.css` (including `--radius` 0.625rem to 0.5rem and sidebar `#FAFAFA` to `#F7F7F7`); both frontends must open the reference images and use the `frontend-design` skill before building screens.
+- Proposed status colours (blue, amber, green, grey) are unconfirmed until D0. Dark mode is an open question.
+- `design-references/landing-page.png` and `dashboard.png` are not in the repo yet, so the image links in `DESIGN.md` are broken until they are added.
+- No code or tokens changed.
+
 ## 2026-12-17: Landing page and route change (docs only)
 - Added a public landing page to `PRD.md`, `TASKS.md` and `DESIGN.md`, owned by Person 2 (`src/app/page.tsx`, `src/components/landing/**`). New tasks L1-L6, scheduled in M2 and M3.
 - Route change: Overview moves from `/` to `/dashboard` (`src/app/(dashboard)/dashboard/page.tsx`). All other routes unchanged. The landing page sits outside the `(dashboard)` route group so it never gets the sidebar.
