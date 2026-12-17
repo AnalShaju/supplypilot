@@ -74,3 +74,21 @@
   .screen [data-filters] button { font-size: 12px; padding: 6px; gap: 4px; }
   .screen [data-panel] { margin-block: 12px; }
 }
+.screen [data-search] {
+  display: flex; align-items: center; gap: 8px; padding: 7px 10px;
+  border: 1px solid var(--border); border-radius: var(--curve);
+  color: var(--muted-foreground); margin-right: 8px;
+}
+.screen [data-search]:focus-within { outline: 1px solid var(--primary); }
+.screen [data-search] input { min-width: 0; width: 175px; font-size: 13px; outline: none; color: var(--foreground); }
+.screen [data-progress] { display: flex; gap: 10px; align-items: center; font-size: 11px; font-variant-numeric: tabular-nums; color: var(--muted-foreground); }
+.screen [data-progress] > span { flex: 1; background: var(--muted); height: 4px; border-radius: var(--curve); overflow: hidden; }
+.screen [data-progress] > span > span { display: block; height: 100%; }
+.screen [data-pin][data-active=true] { outline: 2px solid var(--primary); }
+.screen :global(.leaflet-popup-content-wrapper) { border-radius: var(--curve); box-shadow: 0 2px 8px #0002; }
+.screen :global(.leaflet-popup-content) { margin: 16px 26px 14px 16px; min-width: 184px; }
+.screen [role=status] button { display: inline-flex; border: 1px solid var(--border); }
+@media (max-width: 900px) {
+  .screen [data-search] { width: 100%; margin: 0 0 3px; }
+  .screen [data-search] input { flex: 1; }
+}

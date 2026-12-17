@@ -30,7 +30,7 @@ export function sampleShipments(step: number, start: number): MapShipment[] {
     const destination = place(to)
     const progress = status === "in_transit" ? Math.min(1, offset + step / 100) : offset
     return {
-      id: "demo-" + i, reference: "DM-" + (1001 + i), origin, destination,
+      progress, id: "demo-" + i, reference: "DM-" + (1001 + i), origin, destination,
       status: progress >= 1 ? "delivered" : status,
       currentLocation: {
         lat: origin.lat + progress * (destination.lat - origin.lat),
@@ -67,5 +67,3 @@ export default function DemoMap() {
     </>
   )
 }
-
-
