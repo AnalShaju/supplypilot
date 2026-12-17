@@ -1,0 +1,17 @@
+# Changelog
+
+Record significant changes and decisions. Newest first.
+
+## 2026-12-17: PRD added
+- Added `PRD.md` verbatim as provided by the team. Recorded Checkpoint 1 (Shipment Tracker) in `CHECKPOINTS.md` and a proposed, unassigned task breakdown in `TASKS.md`. No feature code written.
+
+## 2026-12-17: Project foundation
+- Scaffolded Next.js (App Router, TypeScript, Tailwind CSS v4, ESLint) in the repo root with `src/` and the `@/*` alias, using npm.
+- Initialised shadcn/ui (style `base-nova`, neutral base colour, Lucide icons) and added: button, card, table, badge, dialog, input, label, sidebar, chart, separator, tabs, select, dropdown-menu, tooltip, skeleton, sheet, scroll-area, avatar, sonner.
+- Installed recharts, lucide-react, @supabase/supabase-js, @supabase/ssr, leaflet, react-leaflet, @types/leaflet, zod.
+- Added Supabase browser and server client helpers (`src/lib/supabase/`) and lazy Zod env validation (`src/lib/env.ts`). No product features.
+- Installed the official Anthropic `frontend-design` skill unmodified into `.claude/skills/frontend-design/` and `.agents/skills/frontend-design/` (from github.com/anthropics/skills at commit c82f95b).
+- Added `typecheck` script. `.gitignore` now ignores `.env*` except `.env.example`.
+- Decision: kept Next.js's generated agent-rules blocks inside `AGENTS.md`, because `next dev` re-adds them otherwise.
+- Decision: the shadcn CLI generated `cn` imports from the `cn` npm package (shadcn-maintained) instead of `clsx` + `tailwind-merge`. Left as generated.
+- Not done: `PRD.md` was not in the repo, so it could not be preserved. `CHECKPOINTS.md` and the `TASKS.md` assignments are templates awaiting official content. (Resolved in the PRD entry above.)
