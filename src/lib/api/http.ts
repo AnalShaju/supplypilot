@@ -10,6 +10,7 @@ const HEADERS = { "Cache-Control": "no-store" };
 
 const STATUS: Record<ErrorCode, number> = {
   VALIDATION_ERROR: 400,
+  UNAUTHORIZED: 401,
   NOT_FOUND: 404,
   CONFLICT: 409,
   INTERNAL: 500,

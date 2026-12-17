@@ -3,6 +3,8 @@
  * this; later tasks (simulator B4, restock approval B11) reuse createShipment so
  * every shipment is created the same way. Failures throw ApiClientError.
  */
+import { getBranchByPlaceName } from "@/lib/inventory/catalog";
+import { recalcShipmentChanges } from "@/lib/inventory/recalc";
 import { createAdminClient, createReadClient } from "@/lib/supabase/admin";
 import { computeEta } from "@/lib/shipments/eta";
 import {
@@ -11,6 +13,7 @@ import {
   type ShipmentEventRow,
   type ShipmentRow,
 } from "@/lib/shipments/db";
+import { dbError } from "@/lib/shipments/db-error";
 import { ApiClientError } from "@/lib/shipments/errors";
 import {
   createShipmentInputSchema,
@@ -29,13 +32,6 @@ import type {
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const isUuid = (value: string) => UUID.test(value);
-
-/** Logs the real Supabase message on the server and hides it from the client. */
-export function dbError(action: string, error: { message: string; code?: string }): never {
-  // Upstream errors can be whole HTML pages (e.g. a WAF block): keep the log short.
-  console.error(`[shipments] ${action} failed:`, error.code ?? "", error.message.slice(0, 200));
-  throw new ApiClientError("INTERNAL", "Something went wrong. Try again.");
-}
 
 /**
  * Makes a search term safe inside a PostgREST `or(...)` filter. Removes the
@@ -152,12 +148,13 @@ export async function getShipmentStats(): Promise<ShipmentStats> {
 // ---- writes ----------------------------------------------------------------
 
 /**
- * Inserts shipments (status `pending`, ETA computed on the server) and their
- * `created` events with two bulk requests. Inputs must already be validated.
- * If the events cannot be written the shipments are removed again, so no
- * shipment ever exists without its history.
+ * Inserts shipments (status `pending`, ETA computed on the server) and their `created` events
+ * with two bulk requests, and returns the stored rows. Inputs must already be validated.
+ * If the events cannot be written the shipments are removed again, so no shipment ever
+ * exists without its history. Does not run the inventory recalculation: callers that need
+ * it use `createShipments`.
  */
-export async function createShipments(inputs: CreateShipmentInput[]): Promise<Shipment[]> {
+export async function createShipmentRows(inputs: CreateShipmentInput[]): Promise<ShipmentRow[]> {
   if (!inputs.length) return [];
   const withProduct = inputs.some((v) => v.productId);
   const rows = inputs.map((v) => ({
@@ -175,8 +172,13 @@ export async function createShipments(inputs: CreateShipmentInput[]): Promise<Sh
     progress: 0,
     delay_minutes: 0,
     eta: computeEta({ origin: v.origin, destination: v.destination, progress: 0, delayMinutes: 0 }).toISOString(),
-    // Only sent when used: the column arrives with the Checkpoint 2 migration (B9).
-    ...(withProduct ? { product_id: v.productId ?? null } : {}),
+    // Sent only when some shipment restocks a product, so plain Checkpoint 1 inserts never touch these columns.
+    ...(withProduct
+      ? {
+          product_id: v.productId ?? null,
+          destination_branch_id: v.productId ? (getBranchByPlaceName(v.destination.name)?.id ?? null) : null,
+        }
+      : {}),
   }));
 
   const db = createAdminClient();
@@ -198,7 +200,19 @@ export async function createShipments(inputs: CreateShipmentInput[]): Promise<Sh
     await db.from("shipments").delete().in("id", created.map((r) => r.id));
     dbError("create/events", event.error);
   }
-  return created.map(rowToShipment);
+  return created;
+}
+
+/** Creates shipments and recalculates the inventory forecast of any restock among them. */
+export async function createShipments(
+  inputs: CreateShipmentInput[],
+  opts: { recalc?: boolean } = {},
+): Promise<Shipment[]> {
+  const rows = await createShipmentRows(inputs);
+  if (opts.recalc !== false) {
+    await recalcShipmentChanges(rows.map((row) => ({ type: "created" as const, row })));
+  }
+  return rows.map(rowToShipment);
 }
 
 /** Validates the body of POST /api/shipments, then creates the shipment. */

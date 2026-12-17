@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { isProductId } from "@/lib/inventory/catalog";
+import { getBranchByPlaceName, isProductId } from "@/lib/inventory/catalog";
 import type { ShipmentStatus } from "@/types/shipment";
 
 export const shipmentStatusSchema = z.enum([
@@ -35,7 +35,12 @@ export const createShipmentInputSchema = z
     (v) =>
       !(v.origin.lat === v.destination.lat && v.origin.lng === v.destination.lng),
     { path: ["destination"], message: "Destination must be different from the origin" },
-  );
+  )
+  // A restock shipment must go to a branch, otherwise delivery could not add stock anywhere.
+  .refine((v) => !v.productId || getBranchByPlaceName(v.destination.name) !== undefined, {
+    path: ["destination"],
+    message: "A restock shipment must go to one of the branches",
+  });
 
 const statusList = z.preprocess(
   (v) =>

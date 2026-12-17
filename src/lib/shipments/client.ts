@@ -1,74 +1,95 @@
+/**
+ * Data-access layer used by the hooks and by the frontends' write actions.
+ * Calls the real API (/api/*); with NEXT_PUBLIC_DATA_SOURCE=fixtures it uses the in-memory
+ * fixture store instead. The exported signatures are the same in both modes.
+ * Failures throw ApiClientError (extends Error; has `code` and optional `fields`).
+ */
+import { apiRequest, toQuery } from "@/lib/api/fetcher";
+import { USE_FIXTURES } from "@/lib/data-source";
 import * as store from "@/lib/shipments/fixture-store";
-import { ApiClientError } from "@/lib/shipments/errors";
-import { liveShipmentData, SHIPMENT_CHANGED } from "@/lib/shipments/mode";
+import { SHIPMENT_CHANGED } from "@/lib/shipments/mode";
+import { simulatorHeaders } from "@/lib/simulator/access";
 import type {
-  ApiError, CreateShipmentInput, ListMeta, ResetResult, SeedResult,
-  Shipment, ShipmentEvent, ShipmentListQuery, ShipmentStats, TickResult,
+  CreateShipmentInput,
+  ListMeta,
+  ResetResult,
+  SeedResult,
+  Shipment,
+  ShipmentEvent,
+  ShipmentListQuery,
+  ShipmentStats,
+  TickResult,
 } from "@/types/shipment";
+
+import { ApiClientError } from "@/lib/shipments/errors";
 
 export { ApiClientError };
 
-type ApiResult<T> = { data: T; meta?: ListMeta };
+// ---- reads (used by hooks) -------------------------------------------------
+export const listShipments = async (
+  query: ShipmentListQuery = {},
+): Promise<{ items: Shipment[]; meta: ListMeta }> => {
+  if (USE_FIXTURES) return store.listShipments(query);
+  const { data, meta } = await apiRequest<Shipment[]>(
+    `/api/shipments${toQuery({
+      search: query.search?.trim(),
+      status: query.status,
+      sort: query.sort,
+      order: query.order,
+      page: query.page,
+      pageSize: query.pageSize,
+    })}`,
+  );
+  return {
+    items: data,
+    meta: meta ?? { total: data.length, page: query.page ?? 1, pageSize: query.pageSize ?? 20 },
+  };
+};
 
-async function request<T>(path: string, body?: object): Promise<ApiResult<T>> {
-  const response = await fetch("/api/" + path, {
-    cache: "no-store",
-    ...(body === undefined ? {} : {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(body),
-    }),
-  });
-  const result = await response.json() as ApiResult<T> | ApiError;
-  if ("error" in result) throw ApiClientError.fromBody(result);
-  if (!response.ok) throw new ApiClientError("INTERNAL", "The shipment service is unavailable. Try again.");
-  if (body !== undefined) window.dispatchEvent(new Event(SHIPMENT_CHANGED));
-  return result;
-}
-
-export async function listShipments(query?: ShipmentListQuery): Promise<{ items: Shipment[]; meta: ListMeta }> {
-  if (!liveShipmentData) return store.listShipments(query);
-  const params = new URLSearchParams();
-  for (const [key, value] of Object.entries(query ?? {})) {
-    if (value !== undefined) params.set(key, Array.isArray(value) ? value.join(",") : String(value));
-  }
-  const { data, meta } = await request<Shipment[]>("shipments?" + params);
-  if (!meta) throw new ApiClientError("INTERNAL", "The shipment list response is incomplete. Try again.");
-  return { items: data, meta };
-}
-
-export async function getShipment(id: string): Promise<Shipment | null> {
-  if (!liveShipmentData) return store.getShipment(id);
+export const getShipment = async (id: string): Promise<Shipment | null> => {
+  if (USE_FIXTURES) return store.getShipment(id);
   try {
-    return (await request<Shipment>("shipments/" + encodeURIComponent(id))).data;
+    return (await apiRequest<Shipment>(`/api/shipments/${encodeURIComponent(id)}`)).data;
   } catch (error) {
     if (error instanceof ApiClientError && error.code === "NOT_FOUND") return null;
     throw error;
   }
-}
+};
 
-export async function getShipmentEvents(id: string): Promise<ShipmentEvent[]> {
-  if (liveShipmentData) return (await request<ShipmentEvent[]>("shipments/" + encodeURIComponent(id) + "/events")).data;
-  const events = store.getEvents(id);
-  if (!events) throw new ApiClientError("NOT_FOUND", "Shipment not found");
-  return events;
-}
+export const getShipmentEvents = async (id: string): Promise<ShipmentEvent[]> => {
+  if (USE_FIXTURES) {
+    const events = store.getEvents(id);
+    if (!events) throw new ApiClientError("NOT_FOUND", "Shipment not found");
+    return events;
+  }
+  return (await apiRequest<ShipmentEvent[]>(`/api/shipments/${encodeURIComponent(id)}/events`)).data;
+};
 
-export async function getShipmentStats(): Promise<ShipmentStats> {
-  return liveShipmentData ? (await request<ShipmentStats>("stats")).data : store.getStats();
-}
+export const getShipmentStats = async (): Promise<ShipmentStats> =>
+  USE_FIXTURES ? store.getStats() : (await apiRequest<ShipmentStats>("/api/stats")).data;
 
-export async function createShipment(input: CreateShipmentInput): Promise<Shipment> {
-  return liveShipmentData ? (await request<Shipment>("shipments", input)).data : store.createShipment(input);
-}
+// ---- writes (used by pages) ------------------------------------------------
+// After a successful write, tell open screens to refetch right away (Realtime follows shortly).
+const changed = <T,>(value: T): T => {
+  if (typeof window !== "undefined") window.dispatchEvent(new Event(SHIPMENT_CHANGED));
+  return value;
+};
+
+export const createShipment = async (input: CreateShipmentInput): Promise<Shipment> =>
+  USE_FIXTURES
+    ? store.createShipment(input)
+    : changed((await apiRequest<Shipment>("/api/shipments", { method: "POST", body: input })).data);
+
+const simulate = async <T>(path: string, body?: unknown): Promise<T> =>
+  changed((await apiRequest<T>(path, { method: "POST", body, headers: simulatorHeaders() })).data);
 
 export const simulator = {
   seed: async (count?: number): Promise<SeedResult> =>
-    liveShipmentData ? (await request<SeedResult>("simulator/seed", { count })).data : store.seed(count),
+    USE_FIXTURES ? store.seed(count) : simulate("/api/simulator/seed", count === undefined ? undefined : { count }),
   tick: async (): Promise<TickResult> =>
-    liveShipmentData ? (await request<TickResult>("simulator/tick", {})).data : store.tick(),
+    USE_FIXTURES ? store.tick() : simulate("/api/simulator/tick"),
   delay: async (opts?: { shipmentId?: string; minutes?: number }): Promise<Shipment> =>
-    liveShipmentData ? (await request<Shipment>("simulator/delay", opts ?? {})).data : store.delay(opts),
+    USE_FIXTURES ? store.delay(opts) : simulate("/api/simulator/delay", opts),
   reset: async (): Promise<ResetResult> =>
-    liveShipmentData ? (await request<ResetResult>("simulator/reset", {})).data : store.reset(),
+    USE_FIXTURES ? store.reset() : simulate("/api/simulator/reset"),
 };

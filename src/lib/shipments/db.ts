@@ -23,6 +23,7 @@ export interface ShipmentRow {
   delivered_at: string | null;
   /** Added by the Checkpoint 2 migration (B9); absent before it is applied. */
   product_id?: string | null;
+  destination_branch_id?: string | null;
 }
 
 export interface ShipmentEventRow {

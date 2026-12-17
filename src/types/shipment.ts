@@ -81,6 +81,7 @@ export interface ListMeta {
 }
 export type ErrorCode =
   | "VALIDATION_ERROR"
+  | "UNAUTHORIZED" // simulator endpoints without the access code (additive, Checkpoint 2 hardening)
   | "NOT_FOUND"
   | "CONFLICT"
   | "INTERNAL";

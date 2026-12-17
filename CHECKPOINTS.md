@@ -5,8 +5,8 @@ paraphrase, guess or pre-build unrevealed checkpoints.
 
 | # | Name | Revealed | Status |
 | --- | --- | --- | --- |
-| 1 | Shipment Tracker | Yes (via `PRD.md`) | In progress (backend foundation B0 and B1 done) |
-| 2 | Inventory Forecasting and Restocking | Yes | Planned, not started |
+| 1 | Shipment Tracker | Yes (via `PRD.md`) | Backend done (B0 to B6); integration and deploy (B7) pending |
+| 2 | Inventory Forecasting and Restocking | Yes | Backend done (B8 to B14); frontend work and integration and deploy (B15) pending |
 
 ## Checkpoint 1 — Shipment Tracker
 Source: `PRD.md`. Workflow: Create shipment → Simulate movement → Update database → Broadcast real-time changes → Update dashboard.

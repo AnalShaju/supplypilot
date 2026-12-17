@@ -14,7 +14,9 @@ import {
   seedBodySchema,
   zodIssuesToFields,
 } from "@/lib/shipments/schemas";
-import { createShipments, dbError, isUuid } from "@/lib/shipments/service";
+import { dbError } from "@/lib/shipments/db-error";
+import { recalcShipmentChanges, type ShipmentChangeRef } from "@/lib/inventory/recalc";
+import { createShipments, isUuid } from "@/lib/shipments/service";
 import { DEMO_BRANCHES, DEMO_CARGO } from "@/lib/simulator/demo-data";
 import { planDelay, planTick, type ChangePlan } from "@/lib/simulator/plan";
 import type { ResetResult, SeedResult, Shipment, TickResult } from "@/types/shipment";
@@ -24,9 +26,10 @@ const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length
 
 /**
  * Applies a plan if the row is unchanged since it was read. Returns the updated
- * shipment, or null when someone else changed it first (nothing is written).
+ * row, or null when someone else changed it first (nothing is written).
+ * Does not run the inventory recalculation: the caller does, once per request.
  */
-async function applyPlan(row: ShipmentRow, plan: ChangePlan, now: Date): Promise<Shipment | null> {
+export async function applyPlan(row: ShipmentRow, plan: ChangePlan): Promise<ShipmentRow | null> {
   const db = createAdminClient();
   const { patch, event } = plan;
 
@@ -54,10 +57,11 @@ async function applyPlan(row: ShipmentRow, plan: ChangePlan, now: Date): Promise
     lat: patch.currentLocation.lat,
     lng: patch.currentLocation.lng,
     message: event.message,
-    created_at: now.toISOString(),
+    // No created_at: the database stamps it, so `created` and later events share one clock
+    // and the history never sorts out of order when the app clock is slightly off.
   });
   if (written.error) dbError("simulator/event", written.error);
-  return rowToShipment(updated.data[0] as ShipmentRow);
+  return updated.data[0] as ShipmentRow;
 }
 
 export async function seedShipments(body: unknown): Promise<SeedResult> {
@@ -96,11 +100,12 @@ export async function tickShipments(): Promise<TickResult> {
   const results = await Promise.allSettled(
     (data as ShipmentRow[]).map(async (row) => {
       const plan = planTick(rowToShipment(row), now);
-      return plan ? { plan, applied: await applyPlan(row, plan, now) } : null;
+      return plan ? { plan, applied: await applyPlan(row, plan) } : null;
     }),
   );
 
   const result: TickResult = { updated: 0, delayed: 0, delivered: 0 };
+  const changes: ShipmentChangeRef[] = [];
   let failed = 0;
   for (const r of results) {
     if (r.status === "rejected") {
@@ -108,10 +113,13 @@ export async function tickShipments(): Promise<TickResult> {
       continue;
     }
     if (!r.value?.applied) continue; // stayed delayed, or changed by another request
+    changes.push({ type: r.value.plan.event.type, row: r.value.applied });
     result.updated += 1;
     if (r.value.plan.event.type === "delayed") result.delayed += 1;
     if (r.value.plan.event.type === "delivered") result.delivered += 1;
   }
+  // Restock shipments that moved, were delayed or delivered change their branch's forecast.
+  await recalcShipmentChanges(changes);
   if (failed) {
     // Details were logged where each write failed; the other shipments did move.
     throw new ApiClientError("INTERNAL", "Something went wrong. Try again.");
@@ -156,9 +164,11 @@ export async function delayShipment(body: unknown): Promise<Shipment> {
       row = pick(data as ShipmentRow[]);
     }
 
-    const now = new Date();
-    const applied = await applyPlan(row, planDelay(rowToShipment(row), minutes, now), now);
-    if (applied) return applied;
+    const applied = await applyPlan(row, planDelay(rowToShipment(row), minutes, new Date()));
+    if (applied) {
+      await recalcShipmentChanges([{ type: "delayed", row: applied }]);
+      return rowToShipment(applied);
+    }
   }
   throw new ApiClientError("CONFLICT", "The shipment keeps changing. Try again.");
 }

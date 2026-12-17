@@ -121,3 +121,11 @@ export function planDelay(
     event: { type: "delayed", message: `Delayed ${minutes} min: ${pick(DELAY_REASONS, rand)}` },
   };
 }
+
+/** A shipment that has just left its origin and is already `progress` of the way (used by the inventory seed). */
+export function planDepartAt(s: Shipment, progress: number, now: Date): ChangePlan {
+  return {
+    patch: settle(s, { status: "in_transit", progress, delayMinutes: s.delayMinutes }, now),
+    event: { type: "departed", message: `Departed ${s.origin.name}` },
+  };
+}
