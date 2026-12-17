@@ -92,14 +92,16 @@ Rules that follow:
 One definition, used by `StatusBadge`, status chart series and map markers so all screens agree.
 Colours are semantic tokens (`--status-pending`, `--status-in-transit`, `--status-delayed`, `--status-delivered`) added to `src/app/globals.css` in D0. Colour is never the only signal: every status also has an icon and a label.
 
-| Status | Label | Lucide icon | Proposed colour (Person 2 confirms in D0) |
+| Status | Label | Lucide icon | Status colour |
 | --- | --- | --- | --- |
 | `pending` | Pending | `Clock` | neutral grey `#737373` |
 | `in_transit` | In transit | `Truck` | blue `#2563EB` |
 | `delayed` | Delayed | `TriangleAlert` | amber `#D97706` |
 | `delivered` | Delivered | `CircleCheck` | green `#16A34A` |
 
-Badges use a light tint of the colour as background with a darker shade of it for text, so text meets 4.5:1 contrast. Check this before finalising; amber on white is the likely failure.
+Badge text uses the corresponding `--status-*-foreground` token on `--status-*-surface`. The light-theme contrast ratios are 7.17:1 for Pending, 6.16:1 for In transit, 6.84:1 for Delayed and 6.81:1 for Delivered.
+
+The light-theme chart ramp runs from `#171717` through `#525252`, `#737373` and `#A3A3A3` to `#D4D4D4`.
 
 ## Working rules for the two frontends
 - Both frontend owners (see `TASKS.md`) open the reference images, then design with the `frontend-design` skill against this file. No page-specific colours, fonts or radii.
@@ -115,8 +117,17 @@ Owner: Person 2. Follows the landing reference above and the shared tokens; it m
 - Avoid: stock logistics imagery (trucks, containers, globes), gradient washes, identical card grids, invented statistics, logos or testimonials.
 - Motion: one subtle orchestrated entrance on load, nothing scattered; CSS only; disabled under `prefers-reduced-motion`.
 - Responsive from 375 px up, keyboard focus visible, one `h1`, readable contrast.
-- The plan (wireframe and review notes) is recorded here once drafted (task L1).
+- The landing layout follows the reference's centered headline and large preview. A branch route and dispatch history give the preview a shipment-specific focus. The preview enters once when motion is enabled.
+
+```
+SupplyPilot                                  Launch Dashboard
+                    Headline
+                  Description
+                Launch Dashboard
+Shipment overview                                 Sample data
+Scranton to Utica route        Seven-day shipment activity
+Real-time tracking       Shipment visibility       Analytics
+```
 
 ## Open items
 - Dark mode: the references are light only. shadcn's dark tokens still exist in `globals.css` but are not designed. Decide whether Checkpoint 1 supports dark mode; until then, design and test the light theme only.
-- Status colours above are proposals until D0 confirms them.
