@@ -9,6 +9,7 @@ import { Wordmark } from "./wordmark";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const path = usePathname();
+  const isMapPage = path === "/map";
   const { setOpenMobile } = useSidebar();
   const active = navItems.find(item => path === item.href || path.startsWith(item.href + "/"));
 
@@ -31,11 +32,15 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </SidebarContent>
       </Sidebar>
       <SidebarInset className="min-w-0 overflow-x-clip">
-        <header className="flex h-16 items-center gap-4 border-b px-4 text-sm sm:px-8">
+        <header className="flex h-16 shrink-0 items-center gap-4 border-b px-4 text-sm sm:px-8">
           <SidebarTrigger /><span className="border-l pl-4 text-muted-foreground">{active?.label}</span>
           <span className="ml-auto whitespace-nowrap text-xs text-muted-foreground">{liveShipmentData ? "Connected data" : "Demo mode"}</span>
         </header>
-        <div className="mx-auto grid w-full max-w-7xl min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-4 py-7 md:px-8 md:py-10">{children}</div>
+        <div className={isMapPage
+          ? "flex h-[calc(100dvh-4rem)] min-h-[440px] min-w-0 w-full flex-col p-3 md:p-5"
+          : "mx-auto grid w-full max-w-7xl min-w-0 grid-cols-[minmax(0,1fr)] gap-6 px-4 py-7 md:px-8 md:py-10"}>
+          {children}
+        </div>
       </SidebarInset>
     </>
   );

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from "leaflet"
+import { divIcon, latLngBounds, type LatLngBoundsLiteral, type Map as LeafletMap, type Marker as LeafletMarker } from "leaflet"
 import { MapContainer, Marker, Popup, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet"
 import { Expand, Shrink, Layers, Search, Maximize } from "lucide-react"
 import { useMapTheme } from "./map-theme"
@@ -60,25 +60,65 @@ function Pin({ item, active, select }: {
   )
 }
 
-function Viewport({ items }: { items: MapShipment[] }) {
+function shipmentBounds(items: MapShipment[]): LatLngBoundsLiteral {
+  const bounds = latLngBounds(
+    items.flatMap(item => [item.origin, item.destination, item.currentLocation]),
+  )
+  const sw = bounds.getSouthWest()
+  const ne = bounds.getNorthEast()
+  return [[sw.lat, sw.lng], [ne.lat, ne.lng]]
+}
+
+function fitShipmentBounds(map: LeafletMap, bounds: LatLngBoundsLiteral) {
+  const container = map.getContainer()
+  if (!container.clientWidth || !container.clientHeight) return
+  map.invalidateSize({ animate: false, pan: false })
+  const { x: width, y: height } = map.getSize()
+  const horizontal = Math.min(48, Math.floor(width * 0.12))
+  const vertical = Math.min(66, Math.floor(height * 0.20))
+  map.fitBounds(bounds, {
+    paddingTopLeft: [horizontal, vertical],
+    paddingBottomRight: [horizontal, vertical],
+    maxZoom: 10,
+    animate: false,
+  })
+}
+
+function Viewport({ items, visibleItems, clearSelection }: {
+  items: MapShipment[]
+  visibleItems: MapShipment[]
+  clearSelection: () => void
+}) {
   const map = useMap()
-  const points = items.flatMap(item => [item.origin, item.destination]).map<LatLngTuple>(p => [p.lat, p.lng])
-  const bounds = JSON.stringify(points)
+  // Only refit when the geographic extent changes, not on every simulated movement.
+  const bounds = JSON.stringify(shipmentBounds(items))
+
   useEffect(() => {
-    const fit = () => map.fitBounds(JSON.parse(bounds), { paddingTopLeft: [32, 80], paddingBottomRight: [32, 45], maxZoom: 10, animate: false })
-    fit()
-    const observer = new ResizeObserver(() => { map.invalidateSize(); fit() })
+    let frame = 0
+    const fit = () => {
+      cancelAnimationFrame(frame)
+      frame = requestAnimationFrame(() => fitShipmentBounds(map, JSON.parse(bounds)))
+    }
+    const observer = new ResizeObserver(fit)
     observer.observe(map.getContainer())
-    return () => observer.disconnect()
+    fit()
+    return () => {
+      observer.disconnect()
+      cancelAnimationFrame(frame)
+    }
   }, [bounds, map])
-  return <Button data-fit="" size="sm" variant="outline"
-    onClick={() => map.fitBounds(points, { paddingTopLeft: [32, 80], paddingBottomRight: [32, 45], maxZoom: 10, animate: false })}>
-    <Maximize />Fit routes
-  </Button>
+
+  return (
+    <Button data-fit="" size="sm" variant="outline" onClick={() => {
+      clearSelection()
+      fitShipmentBounds(map, shipmentBounds(visibleItems))
+    }}>
+      <Maximize />Fit routes
+    </Button>
+  )
 }
 
 export default function ShipmentMap({ shipments }: { shipments: MapShipment[] }) {
-  const canvas = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(false)
   const theme = useMapTheme()
   const [street, setStreet] = useState(false)
@@ -125,12 +165,11 @@ export default function ShipmentMap({ shipments }: { shipments: MapShipment[] })
             className="block w-full cursor-pointer p-4 text-left hover:bg-muted focus-visible:outline-offset-[-3px] aria-pressed:bg-muted"
             onClick={() => {
               select(current => current === item.id ? null : item.id)
-              if (item.id !== selected) canvas.current?.scrollIntoView({ block: "nearest" })
             }}>
             <Summary item={item} />
           </button>)}
         </div>
-        <div ref={canvas} data-canvas="" data-street={street}>
+        <div data-canvas="" data-street={street}>
           <div data-tools="">
             {!street && theme.control}
             <Button aria-label={street ? "Use grayscale map" : "Use street colors"} title="Toggle street colors"
@@ -146,7 +185,7 @@ export default function ShipmentMap({ shipments }: { shipments: MapShipment[] })
             <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
               attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
               eventHandlers={{ tileerror: () => setTileError(true), tileload: () => setTileError(false) }} />
-            <Viewport items={active ? [active] : items} />
+            <Viewport items={active ? [active] : items} visibleItems={items} clearSelection={() => select(null)} />
             {!active && items.map(item => (
               <Polyline key={item.id} positions={[item.origin, item.destination]} interactive={false}
                 pathOptions={{ color: "var(--route-ink)", opacity: .55, dashArray: "3 6", weight: 2.5 }} />
