@@ -65,8 +65,8 @@ src/components/simulator/**      controls
 ## 3. Task checklists
 
 ### Person 1 — Backend and Core
-- [ ] **B0** Create `src/types/shipment.ts`, zod schemas and `fixtures.ts` exactly as in sections 4 and 5. Create the hooks backed by fixtures with the final signatures so the frontends can start. *(blocks P2, P3)*
-- [ ] **B1** Supabase project, migration for `shipments` and `shipment_events`, RLS (anon read, writes only via server), Realtime enabled on both tables.
+- [x] **B0** Create `src/types/shipment.ts`, zod schemas and `fixtures.ts` exactly as in sections 4 and 5. Create the hooks backed by fixtures with the final signatures so the frontends can start. *(blocks P2, P3)* Done and verified, see `CHANGELOG.md`. Until B6 the data is an in-memory demo store, per browser tab, not shared across devices.
+- [x] **B1** Supabase project, migration for `shipments` and `shipment_events`, RLS (anon read, writes only via server), Realtime enabled on both tables. Applied and verified on the real project (`supabase/migrations/`, steps in `supabase/README.md`). Teammates still need their own `.env.local`.
 - [ ] **B2** `GET/POST /api/shipments`, `GET /api/shipments/[id]`, `GET /api/shipments/[id]/events`, `GET /api/stats`. Validate with zod, use the error format in section 5.
 - [ ] **B3** ETA logic: great-circle distance, fixed average speed, `eta = now + remaining time + delayMinutes`. Computed on the server only.
 - [ ] **B4** Simulator: `tick`, `delay`, `seed`, `reset`, demo data of Dunder Mifflin branches (e.g. Scranton, Utica, Nashua, Stamford, Albany, Buffalo, Akron). Every change writes a `shipment_events` row.
@@ -166,11 +166,11 @@ export type ErrorCode = "VALIDATION_ERROR" | "NOT_FOUND" | "CONFLICT" | "INTERNA
 ```
 
 ### Hooks (owner: Person 1, `src/hooks/shipments/`)
-All return `{ data, isLoading, error, refetch }` and keep `data` live through Realtime.
+All return `{ data, isLoading, error, refetch }` and keep `data` live through Realtime. `data` is `undefined` until the first load for the current inputs finishes (`isLoading` is true); `error` is an `Error` or `null`. Import from `@/hooks/shipments`.
 ```ts
-useShipments(query?: ShipmentListQuery)  // data: { items: Shipment[]; meta: ListMeta }
-useShipment(id: string)                  // data: Shipment | null
-useShipmentEvents(id: string)            // data: ShipmentEvent[]  (newest first)
+useShipments(query?: ShipmentListQuery)  // data: { items: Shipment[]; meta: ListMeta }; keeps the previous page while a new query loads
+useShipment(id: string)                  // data: Shipment | null   (null = loaded, not found)
+useShipmentEvents(id: string)            // data: ShipmentEvent[]  (newest first); error.code NOT_FOUND for an unknown id
 useShipmentStats()                       // data: ShipmentStats
 ```
 Write calls (plain async functions in `src/lib/shipments/client.ts`):
@@ -181,7 +181,7 @@ simulator.tick(): Promise<{ updated: number; delayed: number; delivered: number 
 simulator.delay(opts?: { shipmentId?: string; minutes?: number }): Promise<Shipment>
 simulator.reset(): Promise<{ deleted: number }>
 ```
-They throw an `Error` whose `message` is the API error message.
+They throw `ApiClientError` (extends `Error`; `message` is the API message, plus `code: ErrorCode` and optional `fields` for field-level form errors, keys like `cargo`, `quantityCases`, `destination`, `origin.lat`). Import it, the write functions and `simulator` from `@/lib/shipments/client`. Demo branches for the create form: `DEMO_BRANCHES` from `@/lib/simulator/demo-data`.
 
 ## 5. API contracts (owner: Person 1)
 Success: `{ "data": ... }`. Lists: `{ "data": Shipment[], "meta": ListMeta }`. Failure: `ApiError` with the status below.
