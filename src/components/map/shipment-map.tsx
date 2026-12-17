@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from "leaflet"
-import { MapContainer, Marker, Popup, TileLayer, Polyline, CircleMarker, useMap } from "react-leaflet"
-import { Search, CircleCheck, Clock, Maximize, TriangleAlert, Truck } from "lucide-react"
+import { MapContainer, Marker, Popup, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet"
+import { Expand, Shrink, Layers, Search, CircleCheck, Clock, Maximize, TriangleAlert, Truck } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import "leaflet/dist/leaflet.css"
@@ -64,6 +64,7 @@ function Pin({ item, active, select, demo }: {
         <span data-pin="" data-active={active} className="flex size-9 items-center justify-center rounded-full border-2 border-background text-background shadow-sm"
           style={{ backgroundColor: color }}>
           <Icon size={19} strokeWidth={2.5} />
+          {!active && <span data-reference="">{item.reference}</span>}
         </span>, element)}
       <Popup>
         <Summary item={item} />
@@ -78,20 +79,30 @@ function Viewport({ items }: { items: MapShipment[] }) {
   const points = items.flatMap(item => [item.origin, item.destination]).map<LatLngTuple>(p => [p.lat, p.lng])
   const bounds = JSON.stringify(points)
   useEffect(() => {
-    const fit = () => map.fitBounds(JSON.parse(bounds), { paddingTopLeft: [44, 100], paddingBottomRight: [44, 45], maxZoom: 10, animate: false })
+    const fit = () => map.fitBounds(JSON.parse(bounds), { paddingTopLeft: [65, 112], paddingBottomRight: [65, 64], maxZoom: 10, animate: false })
     fit()
     const observer = new ResizeObserver(() => { map.invalidateSize(); fit() })
     observer.observe(map.getContainer())
     return () => observer.disconnect()
   }, [bounds, map])
   return <Button data-fit="" size="sm" variant="outline"
-    onClick={() => map.fitBounds(points, { paddingTopLeft: [44, 100], paddingBottomRight: [44, 45], maxZoom: 10, animate: false })}>
+    onClick={() => map.fitBounds(points, { paddingTopLeft: [65, 112], paddingBottomRight: [65, 64], maxZoom: 10, animate: false })}>
     <Maximize />Fit routes
   </Button>
 }
 
 export default function ShipmentMap({ shipments, demo = false }: { shipments: MapShipment[]; demo?: boolean }) {
   const canvas = useRef<HTMLDivElement>(null)
+  const [expanded, setExpanded] = useState(false)
+  const [street, setStreet] = useState(false)
+  useEffect(() => {
+    if (!expanded) return
+    const close = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false)
+    }
+    document.addEventListener("keydown", close)
+    return () => document.removeEventListener("keydown", close)
+  }, [expanded])
   const [query, setQuery] = useState("")
   const [filter, setFilter] = useState<string>("all")
   const [selected, select] = useState<string | null>(null)
@@ -102,7 +113,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
   const items = matches.filter(item => filter === "all" || filter === item.status)
   const active = items.find(item => item.id === selected)
   return (
-    <div data-panel="">
+    <div data-panel="" data-expanded={expanded}>
       <div data-filters="">
         <label data-search="">
           <Search size={16} />
@@ -113,7 +124,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
           const status = statuses[key as keyof typeof statuses]
           return <Button key={key} size="sm" aria-pressed={key === filter}
             variant={key === filter ? "default" : "ghost"} onClick={() => { select(null); setFilter(key) }}>
-            {status && <status.Icon size={15} color={status.color} />}{status ? status.label : "All"} <span>{matches.filter(s => key === "all" || s.status === key).length}</span>
+            {status && <status.Icon size={15} color={status.color} />}<span data-name="">{status ? status.label : "All"}</span> <span>{matches.filter(s => key === "all" || s.status === key).length}</span>
           </Button>
         })}
       </div>
@@ -122,6 +133,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
       </div> :
       <div data-layout="">
         <div data-list="">
+          <div data-heading="">Shipments <span>{items.length}</span></div>
           {items.map(item => <button key={item.id} aria-pressed={selected === item.id}
             className="block w-full cursor-pointer p-4 text-left hover:bg-muted focus-visible:outline-offset-[-3px] aria-pressed:bg-muted"
             onClick={() => {
@@ -131,7 +143,13 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
             <Summary item={item} />
           </button>)}
         </div>
-        <div ref={canvas} data-canvas="">
+        <div ref={canvas} data-canvas="" data-street={street}>
+          <div data-tools="">
+            <Button aria-label={street ? "Use grayscale map" : "Use street colors"} title="Toggle street colors"
+              aria-pressed={street} onClick={() => setStreet(!street)}><Layers /></Button>
+            <Button aria-label={expanded ? "Exit expanded map" : "Expand map"} title={expanded ? "Exit expanded map" : "Expand map"}
+              onClick={() => setExpanded(!expanded)}>{expanded ? <Shrink /> : <Expand />}</Button>
+          </div>
           {tileError && <div role="alert" className="absolute inset-x-0 bottom-6 z-[600] bg-background p-2 text-center text-sm">
             Map tiles unavailable. Check your connection and reload.
           </div>}
@@ -143,13 +161,15 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
             <Viewport items={active ? [active] : items} />
             {!active && items.map(item => (
               <Polyline key={item.id} positions={[item.origin, item.destination]} interactive={false}
-                pathOptions={{ color: "var(--primary)", opacity: .4, dashArray: "4 6", weight: 2 }} />
+                pathOptions={{ color: "var(--primary)", opacity: .55, dashArray: "3 6", weight: 2.5 }} />
             ))}
             {active && <>
               <Polyline positions={[active.origin, active.currentLocation]} pathOptions={{ color: statuses[active.status].color, weight: 4 }} />
               <Polyline positions={[active.currentLocation, active.destination]} pathOptions={{ color: "var(--primary)", dashArray: "5 6", weight: 2 }} />
-              {[active.origin, active.destination].map(point => <CircleMarker key={point.name} center={point} radius={5}
-                pathOptions={{ color: "var(--primary)", fillColor: "var(--background)", fillOpacity: 1 }} />)}
+              {[active.origin, active.destination].map(point => <CircleMarker key={point.name} center={point} radius={6}
+                pathOptions={{ color: "var(--primary)", fillColor: "var(--background)", fillOpacity: 1 }}>
+                <Tooltip permanent direction="bottom" offset={[0, 9]}>{point.name}</Tooltip>
+              </CircleMarker>)}
             </>}
             {items.map(item => <Pin key={item.id} item={item} active={selected === item.id} select={select} demo={demo} />)}
           </MapContainer>

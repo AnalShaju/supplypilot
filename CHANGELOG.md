@@ -44,3 +44,4 @@ Record significant changes and decisions. Newest first.
 ## 2026-12-17: Tracking map preview (Person 3)
 - Added /map with six simulated shipments, status filters, route previews and playback controls. Demo IDs have no details links. Shared hooks, design review and live integration remain pending.
 - Added map search by reference or city, route focus and progress bars. Verified mobile selection and desktop marker count.
+- Refined map contrast and mobile filters. Added expanded view, street colors and route labels.
