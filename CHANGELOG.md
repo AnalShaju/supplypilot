@@ -138,3 +138,5 @@ Record significant changes and decisions. Newest first.
 - Merged the landing and dashboard frontend into tracking. Added a Suspense boundary around the pathname-aware dashboard shell for dynamic shipment routes.
 - Integrated the full shipment tracker: wired dashboard and list to shared data, made map playback operate on the same shipments, added simulator controls, saved demo state for reloads, and enabled shipment API/Realtime when configured. Merged latest main backend and corrected Tailwind compilation with PostCSS and local Geist fonts. Supabase cross-device testing awaits local project credentials.
 - T6: Added map tile retry and empty-map recovery, simulator loading and error states, and safer delay selection. Render checks and production build passed. Exact viewport browser checks remain open.
+- T11: Added the recent forecast changes feed on /restock with loading, empty and retry states. Verified newest-first fixture updates after a simulated demand increase.
+- T7: Added recommendations above forecast changes on /restock, with risk labels, stock and order details, and server-provided reasons. Tested ordering and demand updates in demo mode.

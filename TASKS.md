@@ -360,11 +360,11 @@ Worked examples (average demand 40 per day, on hand 100, transit time 4 h). Use 
 - [ ] **D13** Loading, empty ("No inventory data yet", pointing to the Simulator) and error states; responsive at 375, 768 and 1280 px; check against `DESIGN.md`.
 
 #### Person 3 — Restock recommendations, risk alerts, simulator and approval UI
-- [ ] **T7** `/restock`: recommendations list from `useRestockRecommendations`: branch, product, `RiskBadge`, on hand, days of cover, predicted stockout, recommended quantity, order by (or "Order now") and the server's reason. Live.
+- [x] **T7** `/restock`: recommendations list from `useRestockRecommendations`: branch, product, `RiskBadge`, on hand, days of cover, predicted stockout, recommended quantity, order by (or "Order now") and the server's reason. Live.
 - [ ] **T8** Approval dialog: shows the recommendation, quantity input prefilled and editable (whole number 1 to 10,000, field-level errors), primary "Approve restock", "Cancel". Calls `approveRestock`, toast "Restock approved" with a link to `/shipments/:id`. A 409 or any other error is shown readably in the dialog. No auto-approval anywhere.
 - [ ] **T9** Risk alerts on `/restock`: one row per `critical` or `high` item with the predicted stockout and, when an incoming shipment is delayed or arrives after the stockout, a cause line naming it. Empty state when nothing is at risk.
 - [ ] **T10** Approvals history table (`useRestockApprovals`), newest first, linking to the shipment.
-- [ ] **T11** Recent forecast changes feed (`useForecastEvents`), live, on `/restock`.
+- [x] **T11** Recent forecast changes feed (`useForecastEvents`), live in demo mode, on `/restock`. Cross-device delivery depends on B14.
 - [ ] **T12** `/simulator` additions: "Seed inventory" and "Simulate demand increase" (optional branch and product, multiplier 1.5 to 5), results and errors shown. Existing Checkpoint 1 controls untouched.
 - [ ] **T13** Loading, empty and error states; responsive at 375, 768 and 1280 px; check against `DESIGN.md`.
 
