@@ -1,0 +1,45 @@
+.history { margin-top: 20px; }
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px var(--space);
+  border-bottom: 1px solid var(--border);
+}
+.history .heading h2 { font-size: 16px; }
+.heading span, .history time, .message { font-size: 13px; color: var(--secondary-text); }
+.history p, .history ol { padding: 20px var(--space); margin: 0; }
+.history ol { list-style: none; }
+.history li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr) auto;
+  gap: 4px 14px;
+}
+.history li:not(:last-child) { padding-bottom: 24px; }
+.history li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  left: 15px;
+  top: 32px;
+  bottom: 0;
+  width: 1px;
+  background: var(--border);
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, currentColor 7%, var(--background));
+}
+.history strong { font-weight: 600; }
+.latest { margin-left: 8px; padding: 2px 6px; font-size: 11px; border-radius: var(--radius); background: var(--primary); color: var(--background); }
+.message { margin-top: 3px; overflow-wrap: anywhere; }
+.history time { font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) {
+  .history li { grid-template-columns: 32px minmax(0, 1fr); column-gap: 10px; }
+  .history time { grid-column: 2; font-size: 12px; }
+}

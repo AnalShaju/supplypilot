@@ -1,3 +1,4 @@
+import TrackingHistory from "./tracking-history"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Package } from "lucide-react"
@@ -50,6 +51,7 @@ export default function ShipmentDetail({ id }: { id: string }) {
           </dl>
           <RouteMap shipment={data} />
         </section>
+        <TrackingHistory id={id} />
         <footer>Demo data · Updated {date(data.updatedAt)}</footer>
       </>}
   </main>
