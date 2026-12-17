@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { isProductId } from "@/lib/inventory/catalog";
 import type { ShipmentStatus } from "@/types/shipment";
 
 export const shipmentStatusSchema = z.enum([
@@ -28,6 +29,7 @@ export const createShipmentInputSchema = z
       .max(10000, "Quantity must be 10,000 or fewer"),
     origin: placeSchema,
     destination: placeSchema,
+    productId: z.string().refine(isProductId, "Unknown product").optional(),
   })
   .refine(
     (v) =>

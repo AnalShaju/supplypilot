@@ -85,6 +85,7 @@ export function buildFixtures(now = new Date()): {
       createdAt: createdAt.toISOString(),
       updatedAt: createdAt.toISOString(),
       deliveredAt: null,
+      productId: null,
     };
 
     let t = createdAt.getTime();

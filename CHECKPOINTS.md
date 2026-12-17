@@ -5,7 +5,8 @@ paraphrase, guess or pre-build unrevealed checkpoints.
 
 | # | Name | Revealed | Status |
 | --- | --- | --- | --- |
-| 1 | Shipment Tracker | Yes (via `PRD.md`) | Not started |
+| 1 | Shipment Tracker | Yes (via `PRD.md`) | In progress (backend foundation B0 and B1 done) |
+| 2 | Inventory Forecasting and Restocking | Yes | Planned, not started |
 
 ## Checkpoint 1 — Shipment Tracker
 Source: `PRD.md`. Workflow: Create shipment → Simulate movement → Update database → Broadcast real-time changes → Update dashboard.
@@ -26,8 +27,33 @@ Source: `PRD.md`. Workflow: Create shipment → Simulate movement → Update dat
 - Real-time synchronization across devices.
 - Support future checkpoints without rebuilding.
 
+## Checkpoint 2 — Inventory Forecasting and Restocking
+**Official requirement:** Predict inventory shortages and recommend restocking. Extend Checkpoint 1 without rebuilding.
+
+### Requirements (as provided by the team)
+- Inventory management by branch and product.
+- Historical daily stock consumption.
+- Demand forecasting using a seven-day moving average.
+- Predicted stockout dates.
+- Shortage risk detection using incoming shipment quantities and ETAs.
+- Restock quantity and timing recommendations.
+- Human approval for creating restock shipments.
+- Automatic forecast recalculation when shipments are delayed or delivered.
+- Inventory dashboard and forecast charts using the existing design system.
+- Simulated demand increases for demonstration.
+
+### Team responsibilities
+- Person 1: backend, database, forecasting, restock logic and integration.
+- Person 2: inventory dashboard, tables and charts.
+- Person 3: restock recommendations, risk alerts, simulator and approval UI.
+
+### Constraints
+- Extend Checkpoint 1 without rebuilding it; preserve its functionality, routes and Git history.
+- Keep the implementation simple.
+- Plan in `TASKS.md` section 9; shared types, API contracts and file ownership are defined there.
+
 ## Not revealed (do not build)
-Inventory management, supplier reliability, distribution optimization, autonomous AI agent with human approval, AI Copilot.
+Supplier reliability, distribution optimization, autonomous AI agent with human approval, AI Copilot.
 
 ## Per-checkpoint routine
 1. Copy the official text into this file.
