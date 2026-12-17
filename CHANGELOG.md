@@ -40,3 +40,6 @@ Record significant changes and decisions. Newest first.
 - Decision: kept Next.js's generated agent-rules blocks inside `AGENTS.md`, because `next dev` re-adds them otherwise.
 - Decision: the shadcn CLI generated `cn` imports from the `cn` npm package (shadcn-maintained) instead of `clsx` + `tailwind-merge`. Left as generated.
 - Not done: `PRD.md` was not in the repo, so it could not be preserved. `CHECKPOINTS.md` and the `TASKS.md` assignments are templates awaiting official content. (Resolved in the PRD entry above.)
+
+## 2026-12-17: Tracking map preview (Person 3)
+- Added /map with six simulated shipments, status filters, route previews and playback controls. Demo IDs have no details links. Shared hooks, design review and live integration remain pending.
