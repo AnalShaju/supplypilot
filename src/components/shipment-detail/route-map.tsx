@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { CircleMarker, MapContainer, Polyline, TileLayer, Tooltip, useMap } from "react-leaflet"
 import type { Shipment } from "@/types/shipment"
+import { useMapTheme } from "@/components/map/map-theme"
 import { statuses } from "@/components/map/status"
 import "leaflet/dist/leaflet.css"
 
@@ -22,18 +23,21 @@ function Fit({ shipment: { origin, destination } }: { shipment: Shipment }) {
 export default function RouteMap({ shipment }: { shipment: Shipment }) {
   const { origin, destination, currentLocation, status } = shipment
   const color = statuses[status].color
-  return <MapContainer center={currentLocation} zoom={6} zoomSnap={0.25} scrollWheelZoom={false}>
+  const theme = useMapTheme()
+  return <div className={theme.className} data-route-map="">
+    {theme.control}
+    <MapContainer center={currentLocation} zoom={6} zoomSnap={0.25} scrollWheelZoom={false}>
     <Fit shipment={shipment} />
     <TileLayer url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
       attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' />
-    <Polyline positions={[currentLocation, destination]} pathOptions={{ color: "var(--primary)", dashArray: "4 6" }} />
+    <Polyline positions={[currentLocation, destination]} pathOptions={{ color: "var(--route-ink)", dashArray: "4 6" }} />
     <Polyline positions={[origin, currentLocation]} pathOptions={{ color, weight: 5 }} />
     {[origin, destination].map(point => <CircleMarker key={point.name} center={point} radius={6}
-      pathOptions={{ color: "var(--primary)", fillColor: "var(--background)", fillOpacity: 1 }}>
+      pathOptions={{ color: "var(--route-ink)", fillColor: "var(--background)", fillOpacity: 1 }}>
       <Tooltip permanent direction="bottom" offset={[0, 10]}>{point.name}</Tooltip>
     </CircleMarker>)}
     <CircleMarker center={currentLocation} radius={10} pathOptions={{ color: "var(--background)", fillColor: color, fillOpacity: 1 }}>
       <Tooltip>{shipment.reference}</Tooltip>
     </CircleMarker>
-  </MapContainer>
+  </MapContainer></div>
 }

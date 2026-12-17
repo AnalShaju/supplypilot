@@ -1,0 +1,16 @@
+.white, .charcoal {
+  --charcoal: color-mix(in srgb, var(--foreground) 88%, var(--background));
+  --route-ink: var(--charcoal);
+  --tiles: grayscale(1) contrast(1.18) brightness(1.04);
+}
+.charcoal {
+  --tiles: grayscale(1) invert(1) brightness(.85) contrast(.88);
+  --route-ink: var(--background);
+}
+.charcoal :global(.leaflet-container) { background: var(--charcoal); }
+.charcoal :global(.leaflet-overlay-pane) path { filter: drop-shadow(0 1px 1px #0006); }
+.white :global(.leaflet-control-zoom) a, .charcoal :global(.leaflet-control-zoom) a {
+  background: var(--charcoal);
+  color: var(--background);
+  border-color: var(--muted-foreground);
+}

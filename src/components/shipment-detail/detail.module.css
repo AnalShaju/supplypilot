@@ -30,9 +30,11 @@
 .page dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .page footer { margin-top: 14px; }
 .page :global(.leaflet-container) { height: clamp(270px, 38dvh, 380px); border-top: 1px solid var(--border); }
-.page :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.96) brightness(.94); }
+.page :global(.leaflet-tile-pane) { filter: var(--tiles); }
 @media (max-width: 520px) {
   .page dl { display: grid; gap: 10px; }
   .page dl div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .page dd { font-size: 13px; text-align: right; }
 }
+.page [data-route-map] { position: relative; isolation: isolate; }
+.page [data-route-map] > button { position: absolute; z-index: 600; right: 12px; top: 0; background: var(--charcoal); color: var(--background); padding: 10px; cursor: pointer; }

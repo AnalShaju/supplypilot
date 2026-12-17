@@ -65,3 +65,4 @@ Record significant changes and decisions. Newest first.
 - Added map search by reference or city, route focus and progress bars. Verified mobile selection and desktop marker count.
 - Refined map contrast and mobile filters. Added expanded view, street colors and route labels.
 - T2: Connected map popups and shipment details to shared fixtures. Verified mobile route map and recovery after demo IDs expire. Movement preview remains separate.
+- Added a saved white or charcoal map preference shared by tracking and shipment details.

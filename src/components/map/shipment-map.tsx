@@ -3,6 +3,7 @@ import { createPortal } from "react-dom"
 import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from "leaflet"
 import { MapContainer, Marker, Popup, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet"
 import { Expand, Shrink, Layers, Search, Maximize } from "lucide-react"
+import { useMapTheme } from "./map-theme"
 import { statuses } from "./status"
 import type { Shipment } from "@/types/shipment"
 export type MapShipment = Pick<Shipment, "id" | "reference" | "status" | "currentLocation" | "origin" | "destination" | "progress" | "eta">
@@ -78,6 +79,7 @@ function Viewport({ items }: { items: MapShipment[] }) {
 export default function ShipmentMap({ shipments, demo = false }: { shipments: MapShipment[]; demo?: boolean }) {
   const canvas = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(false)
+  const theme = useMapTheme()
   const [street, setStreet] = useState(false)
   useEffect(() => {
     if (!expanded) return
@@ -97,7 +99,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
   const items = matches.filter(item => filter === "all" || filter === item.status)
   const active = items.find(item => item.id === selected)
   return (
-    <div data-panel="" data-expanded={expanded}>
+    <div className={theme.className} data-panel="" data-expanded={expanded}>
       <div data-filters="">
         <label data-search="">
           <Search size={16} />
@@ -129,6 +131,7 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
         </div>
         <div ref={canvas} data-canvas="" data-street={street}>
           <div data-tools="">
+            {!street && theme.control}
             <Button aria-label={street ? "Use grayscale map" : "Use street colors"} title="Toggle street colors"
               aria-pressed={street} onClick={() => setStreet(!street)}><Layers /></Button>
             <Button aria-label={expanded ? "Exit expanded map" : "Expand map"} title={expanded ? "Exit expanded map" : "Expand map"}
@@ -145,13 +148,13 @@ export default function ShipmentMap({ shipments, demo = false }: { shipments: Ma
             <Viewport items={active ? [active] : items} />
             {!active && items.map(item => (
               <Polyline key={item.id} positions={[item.origin, item.destination]} interactive={false}
-                pathOptions={{ color: "var(--primary)", opacity: .55, dashArray: "3 6", weight: 2.5 }} />
+                pathOptions={{ color: "var(--route-ink)", opacity: .55, dashArray: "3 6", weight: 2.5 }} />
             ))}
             {active && <>
               <Polyline positions={[active.origin, active.currentLocation]} pathOptions={{ color: statuses[active.status].color, weight: 4 }} />
-              <Polyline positions={[active.currentLocation, active.destination]} pathOptions={{ color: "var(--primary)", dashArray: "5 6", weight: 2 }} />
+              <Polyline positions={[active.currentLocation, active.destination]} pathOptions={{ color: "var(--route-ink)", dashArray: "5 6", weight: 2 }} />
               {[active.origin, active.destination].map(point => <CircleMarker key={point.name} center={point} radius={6}
-                pathOptions={{ color: "var(--primary)", fillColor: "var(--background)", fillOpacity: 1 }}>
+                pathOptions={{ color: "var(--route-ink)", fillColor: "var(--background)", fillOpacity: 1 }}>
                 <Tooltip permanent direction="bottom" offset={[0, 9]}>{point.name}</Tooltip>
               </CircleMarker>)}
             </>}
