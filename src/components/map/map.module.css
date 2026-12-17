@@ -137,3 +137,7 @@
   .screen [data-filters] button:first-of-type span:last-child { grid-column: span 2; }
   .screen [data-reference] { display: none; }
 }
+.screen [data-switch] { grid-column: 1 / -1; grid-row: 2; padding: 8px var(--edge) 0; }
+.screen [data-switch] button { border: 1px solid var(--border); }
+.screen [data-playback] { grid-column: 2; grid-row: 1; }
+.screen [data-details] { display: block; margin-top: 10px; color: var(--primary); font-weight: 600; text-decoration: underline; }

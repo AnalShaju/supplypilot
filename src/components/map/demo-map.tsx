@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react"
+import { useShipments } from "@/hooks/shipments"
 import { Pause, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ShipmentMap, { type MapShipment } from "./shipment-map"
@@ -41,7 +42,7 @@ export function sampleShipments(step: number, start: number): MapShipment[] {
   })
 }
 
-export default function DemoMap() {
+function Playback() {
   const [start, setStart] = useState(Date.now)
   const [step, setStep] = useState(0)
   const [running, setRunning] = useState(true)
@@ -66,4 +67,21 @@ export default function DemoMap() {
       <ShipmentMap shipments={sampleShipments(step, start)} demo />
     </>
   )
+}
+
+export default function DemoMap() {
+  const [preview, setPreview] = useState(false)
+  const { data, error, refetch } = useShipments({ pageSize: 100 })
+  return <>
+    <div data-switch="">
+      <Button variant="outline" onClick={() => setPreview(!preview)}>
+        {preview ? "Back to shipments" : "Preview movement"}
+      </Button>
+    </div>
+    {preview ? <Playback /> : <>
+      <div data-playback="">Demo data</div>
+      {error ? <div role="status">Could not load shipments. <Button onClick={refetch}>Retry</Button></div>
+        : data ? <ShipmentMap shipments={data.items} /> : <div role="status">Loading shipments…</div>}
+    </>}
+  </>
 }

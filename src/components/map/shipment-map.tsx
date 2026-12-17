@@ -2,29 +2,13 @@ import { useEffect, useMemo, useRef, useState } from "react"
 import { createPortal } from "react-dom"
 import { divIcon, type LatLngTuple, type Marker as LeafletMarker } from "leaflet"
 import { MapContainer, Marker, Popup, TileLayer, Polyline, CircleMarker, Tooltip, useMap } from "react-leaflet"
-import { Expand, Shrink, Layers, Search, CircleCheck, Clock, Maximize, TriangleAlert, Truck } from "lucide-react"
+import { Expand, Shrink, Layers, Search, Maximize } from "lucide-react"
+import { statuses } from "./status"
+import type { Shipment } from "@/types/shipment"
+export type MapShipment = Pick<Shipment, "id" | "reference" | "status" | "currentLocation" | "origin" | "destination" | "progress" | "eta">
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import "leaflet/dist/leaflet.css"
-
-const statuses = {
-  pending: { label: "Pending", Icon: Clock, color: "var(--status-pending,var(--muted-foreground))" },
-  in_transit: { label: "In transit", Icon: Truck, color: "var(--status-in-transit,var(--color-blue-600,#2563eb))" },
-  delayed: { label: "Delayed", Icon: TriangleAlert, color: "var(--status-delayed,var(--color-amber-600,#d97706))" },
-  delivered: { label: "Delivered", Icon: CircleCheck, color: "var(--status-delivered,var(--color-green-600,#16a34a))" },
-}
-
-type Point = { lat: number; lng: number }
-export type MapShipment = {
-  id: string
-  reference: string
-  status: keyof typeof statuses
-  currentLocation: Point
-  origin: Point & { name: string }
-  destination: Point & { name: string }
-  progress: number
-  eta: string
-}
 
 function Summary({ item }: { item: MapShipment }) {
   const { Icon, label, color } = statuses[item.status]
@@ -68,7 +52,7 @@ function Pin({ item, active, select, demo }: {
         </span>, element)}
       <Popup>
         <Summary item={item} />
-        {!demo && <Link className="mt-2 block underline" href={"/shipments/" + item.id}>View details</Link>}
+        {!demo && <Link data-details="" href={"/shipments/" + item.id}>View details</Link>}
       </Popup>
     </Marker>
   )

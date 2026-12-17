@@ -1,0 +1,38 @@
+.page {
+  font: 14px/1.5 var(--font-geist-sans), sans-serif;
+  color: var(--foreground);
+  width: min(100%, 1040px);
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 44px);
+  --secondary-text: color-mix(in srgb, var(--foreground) 72%, var(--background));
+  --space: clamp(14px, 3vw, 26px);
+}
+.page > a, .page header, .page header span, .page p, .route {
+  display: flex; align-items: center; gap: 8px;
+}
+.page > a { width: fit-content; color: var(--secondary-text); margin-bottom: 24px; }
+.page > a:hover { text-decoration: underline; }
+.page header { flex-wrap: wrap; gap: 15px; }
+.page h1 { font: 600 26px var(--font-geist-mono), monospace; letter-spacing: -.04em; }
+.page header span { font-size: 13px; font-weight: 500; padding: 5px 9px; border-radius: var(--radius); }
+.page p { margin-block: 8px 22px; color: var(--secondary-text); }
+.page section { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.page section:has(h1) { padding: var(--space); }
+.page button { background: var(--primary); color: var(--background); padding: 8px 14px; margin-top: 14px; border-radius: var(--radius); }
+.route { justify-content: space-between; padding: var(--space); }
+.route div:last-child { text-align: right; }
+.route div { max-width: 44%; overflow-wrap: anywhere; }
+.page h2 { font-size: clamp(16px, 2.5vw, 22px); font-weight: 600; }
+.page small, .page dt, .page footer { font-size: 13px; color: var(--secondary-text); }
+.track { margin-inline: var(--space); background: var(--muted); border-radius: var(--radius); overflow: hidden; }
+.track div { height: 6px; }
+.page dl { display: flex; flex-wrap: wrap; gap: 16px; justify-content: space-between; padding: var(--space); }
+.page dd { font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.page footer { margin-top: 14px; }
+.page :global(.leaflet-container) { height: clamp(270px, 38dvh, 380px); border-top: 1px solid var(--border); }
+.page :global(.leaflet-tile-pane) { filter: grayscale(1) contrast(.96) brightness(.94); }
+@media (max-width: 520px) {
+  .page dl { display: grid; gap: 10px; }
+  .page dl div { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+  .page dd { font-size: 13px; text-align: right; }
+}
