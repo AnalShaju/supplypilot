@@ -2,8 +2,11 @@ import type { Shipment, ShipmentStats, ShipmentStatus } from "@/types/shipment";
 
 const day = (d: Date) => d.toISOString().slice(0, 10); // UTC "YYYY-MM-DD"
 
+/** The fields stats need, so GET /api/stats can select only these columns. */
+export type StatsInput = Pick<Shipment, "status" | "delayMinutes" | "createdAt" | "deliveredAt">;
+
 /** Pure stats from a list of shipments. Used by the fixtures and by GET /api/stats. */
-export function computeStats(shipments: Shipment[], now = new Date()): ShipmentStats {
+export function computeStats(shipments: StatsInput[], now = new Date()): ShipmentStats {
   const byStatus: Record<ShipmentStatus, number> = {
     pending: 0,
     in_transit: 0,

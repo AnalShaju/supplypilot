@@ -35,6 +35,7 @@ export interface Shipment {
   createdAt: string;
   updatedAt: string;
   deliveredAt: string | null;
+  productId: string | null; // Checkpoint 2: product restocked by this shipment; null for manual shipments
 }
 
 export interface ShipmentEvent {
@@ -52,6 +53,7 @@ export interface CreateShipmentInput {
   quantityCases: number; // integer 1..10000
   origin: Place; // lat -90..90, lng -180..180, must differ from destination
   destination: Place;
+  productId?: string; // Checkpoint 2, optional: a known product id
 }
 
 export interface ShipmentListQuery {
