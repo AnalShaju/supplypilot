@@ -21,6 +21,24 @@ Record significant changes and decisions. Newest first.
 - Verification: lint, typecheck and build pass. Behaviour checked with throwaway scripts (not committed; there is no test runner): 18 groups on the store (validation, filters, search, pagination, sort, create, tick to delivery repeated 6 times, delay 404/409, seed, reset, ETA) and 10 on the hooks in a jsdom React render (loading, live updates, id and filter switching, unsubscribe). The scripts caught one bug, fixed: events with identical timestamps came back oldest first.
 - For B1: give `shipment_events` a stable order tie-breaker (for example an identity `seq` column) and order by `created_at desc, seq desc`.
 
+## 2026-12-17: Dashboard and landing updates
+- Person 2 updated seven-day shipment activity to a monochrome area chart and moved the status breakdown into the shared shadcn chart wrapper. Landing tasks L1–L5 are checked. Dashboard data acceptance awaits the shared hooks.
+
+## Person 2 visual update
+
+- Adapted the uploaded hero reference across the existing landing, overview and shipment list routes. Added a shared wordmark and action styles, a subtle grid behind the hero, and a framed shipment preview.
+- Lint, typecheck and production build passed. All three production routes returned HTTP 200. Browser checks covered desktop and tablet screenshots and horizontal overflow at a 375px mobile viewport.
+
+## 2026-12-17 Person 2 frontend
+
+- Added the public landing page with a static shipment preview, the responsive dashboard shell, shared shipment presentation components, overview charts and a filterable shipment table.
+- The dashboard routes show data-unavailable states until Person 1 supplies the agreed hooks. Sample data is confined to the public preview.
+
+## 2026-12-17 Dashboard design tokens
+
+- Applied the Checkpoint 1 light-theme tokens, connected Tailwind's sans font to Geist, and added separate status fills and badge text colours. Each badge text and background pair exceeds 4.5:1 contrast.
+- Lint, typecheck and production build passed. The build needed network access to download Geist and Geist Mono. Person 3's token review is pending.
+
 ## 2026-12-17: Design references wired in (docs only)
 - Reference images are now in `design-references/` as `herooo.png` and `dashbord.jpg` (not the names first planned). Updated the links in `DESIGN.md` and `TASKS.md` to match, and removed the "images missing" note.
 - `DESIGN.md`: added what each image shows and what we take or leave (for example no announcement pill, no coloured feature icons, no gradient chart fill, no invented trend percentages).
@@ -68,3 +86,4 @@ Record significant changes and decisions. Newest first.
 - Added a saved white or charcoal map preference shared by tracking and shipment details.
 - T3: Added newest-first tracking history through useShipmentEvents. Verified fixture ordering, change notifications and rendered event times.
 - T4: Added shipment creation from the map with shared validation, branch choices, success notification and details redirect. Verified consecutive demo submissions.
+- Merged the landing and dashboard frontend into tracking. Added a Suspense boundary around the pathname-aware dashboard shell for dynamic shipment routes.

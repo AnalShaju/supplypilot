@@ -33,6 +33,9 @@ supabase/**                      migrations, seed notes
 ```
 
 ### Person 2 — Frontend Dashboard
+- Visual update checked on all three existing routes. Desktop and tablet layouts were reviewed and 375px mobile viewport widths matched the document widths. Live-data acceptance still awaits B0.
+- D0 implementation checks passed. Person 3's T0 token review is pending before dashboard page work.
+- Person 2 built the shell, shared components, overview and list views, and static landing page. Live data and end-to-end list checks await B0. Responsive browser acceptance and T0 review remain open.
 ```
 src/app/layout.tsx  src/app/globals.css  DESIGN.md      root layout (html, body, providers only), design tokens (owner of the design rules)
 src/app/page.tsx                                         Landing  "/"   (public; replaces the placeholder)
@@ -82,11 +85,11 @@ src/components/simulator/**      controls
 - [ ] **D4** Overview charts with the shadcn `chart` wrapper (Recharts): shipments by status, created vs delivered for 7 days.
 - [ ] **D5** Shipment list: table with reference, status, origin, destination, ETA; text search, status filter, sort, pagination; row links to `/shipments/:id`; "New shipment" button links to `/shipments/new`.
 - [ ] **D6** Loading (Skeleton), empty and error states on every dashboard page you own; responsive check at 375, 768 and 1280 px.
-- [ ] **L1** Landing design plan with the `frontend-design` skill: short layout and motion plan (ASCII wireframe, hero and preview composition), reviewed against the Dub-inspired landing reference and `DESIGN.md`, recorded in the "Landing page" section of `DESIGN.md`. Palette and type are already fixed by the shared rules. *(after D0)*
-- [ ] **L2** `src/app/page.tsx` plus `src/components/landing/`: minimal nav (wordmark, an optional "Features" anchor, "Launch Dashboard" button to `/dashboard`). No dashboard sidebar or layout. Page metadata (title, description).
-- [ ] **L3** Hero: strong headline, one or two sentences of description, primary "Launch Dashboard" button to `/dashboard`.
-- [ ] **L4** Large product preview of shipment tracking and analytics, built from static sample data kept inside `src/components/landing/`. No Supabase, API, hooks or Leaflet on this page (use a drawn route, not a live map). Reuse `StatusBadge` and the shadcn chart wrapper. Mark the data as sample data.
-- [ ] **L5** Feature section with three items only: real-time tracking, shipment visibility, analytics. Optional one-line footer. No pricing, testimonials, logos, FAQ or repeated call-to-action banner.
+- [x] **L1** Landing design plan with the `frontend-design` skill: short layout and motion plan (ASCII wireframe, hero and preview composition), reviewed against the Dub-inspired landing reference and `DESIGN.md`, recorded in the "Landing page" section of `DESIGN.md`. Palette and type are already fixed by the shared rules. *(after D0)*
+- [x] **L2** `src/app/page.tsx` plus `src/components/landing/`: minimal nav (wordmark, an optional "Features" anchor, "Launch Dashboard" button to `/dashboard`). No dashboard sidebar or layout. Page metadata (title, description).
+- [x] **L3** Hero: strong headline, one or two sentences of description, primary "Launch Dashboard" button to `/dashboard`.
+- [x] **L4** Large product preview of shipment tracking and analytics, built from static sample data kept inside `src/components/landing/`. No Supabase, API, hooks or Leaflet on this page (use a drawn route, not a live map). Reuse `StatusBadge` and the shadcn chart wrapper. Mark the data as sample data.
+- [x] **L5** Feature section with three items only: real-time tracking, shipment visibility, analytics. Optional one-line footer. No pricing, testimonials, logos, FAQ or repeated call-to-action banner.
 - [ ] **L6** Motion and polish: one subtle orchestrated entrance, no per-section fade-ins; CSS only, no new animation package; respects `prefers-reduced-motion`; responsive at 375, 768 and 1280 px; visible keyboard focus; one `h1`; black primary button on a white page.
 
 ### Person 3 — Frontend Tracking
