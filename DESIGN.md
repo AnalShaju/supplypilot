@@ -28,6 +28,22 @@ Shared by the whole team. Change tokens in one place (`src/app/globals.css`), no
 - Dashboard shell: shadcn `Sidebar` plus a content area. Not built yet.
 - Page = title, optional actions, then content. Keep line length under 80 characters for prose.
 
+## Shipment status presentation
+One definition, used by `StatusBadge`, chart series and map markers so all screens agree.
+Colours are semantic tokens (`--status-pending`, `--status-in-transit`, `--status-delayed`, `--status-delivered`) added to `src/app/globals.css` once Brand direction is chosen. Colour is never the only signal: every status also has an icon and a label.
+
+| Status | Label | Lucide icon |
+| --- | --- | --- |
+| `pending` | Pending | `Clock` |
+| `in_transit` | In transit | `Truck` |
+| `delayed` | Delayed | `TriangleAlert` |
+| `delivered` | Delivered | `CircleCheck` |
+
+## Working rules for the two frontends
+- Both frontend owners (see `TASKS.md`) design with the `frontend-design` skill against this file. No page-specific colours, fonts or radii.
+- Brand direction is drafted by the dashboard owner and reviewed by the tracking owner before page work starts. Later changes need both to agree.
+- Shared pieces live in `src/components/shared/`. Need something new there? Ask its owner instead of copying it.
+
 ## Brand direction (to fill in)
 - Palette (4 to 6 named hex values): _TBD_
 - Type roles: _TBD_

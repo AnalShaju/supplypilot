@@ -2,6 +2,11 @@
 
 Record significant changes and decisions. Newest first.
 
+## 2026-12-17: Checkpoint 1 task plan
+- Rewrote `TASKS.md`: three roles (Backend and Core, Frontend Dashboard, Frontend Tracking) with checklists, exact file ownership, shared TypeScript types, API contracts, fixed routes, dependencies and acceptance criteria. No feature code written.
+- Decisions: ticks are driven by the simulator page because Vercel has no background process; hooks first return fixtures, then switch to the real API with the same signatures so frontends are never blocked; the API is the only write path (RLS: anon read only); `src/app/page.tsx` placeholder is replaced by the Overview page.
+- `DESIGN.md`: added shipment status presentation (labels and icons) and working rules for the two frontends. Brand direction is still undecided.
+
 ## 2026-12-17: PRD added
 - Added `PRD.md` verbatim as provided by the team. Recorded Checkpoint 1 (Shipment Tracker) in `CHECKPOINTS.md` and a proposed, unassigned task breakdown in `TASKS.md`. No feature code written.
 
