@@ -1,4 +1,5 @@
 import TrackingHistory from "./tracking-history"
+import { CreationNotice } from "@/components/shipment-form/creation-notice"
 import dynamic from "next/dynamic"
 import Link from "next/link"
 import { ArrowLeft, ArrowRight, Package } from "lucide-react"
@@ -28,6 +29,7 @@ export default function ShipmentDetail({ id }: { id: string }) {
       !data || !status ? <section><h1>Shipment not found</h1>
         <p>This ID is unknown or the demo session expired. Choose a shipment on the map.</p></section> :
       <>
+        <CreationNotice id={id} reference={data.reference} />
         <header><h1>{data.reference}</h1>
           <span style={{ background: "color-mix(in srgb, " + status.color + " 12%, transparent)" }}>
             <status.Icon color={status.color} size={16} />{status.label}

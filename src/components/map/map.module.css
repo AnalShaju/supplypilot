@@ -150,3 +150,5 @@
 @media (max-width: 420px) {
   .screen [data-fit] { padding: 6px 8px; font-size: 12px; }
 }
+.screen [data-switch] { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.screen [data-switch] a { display: inline-flex; align-items: center; gap: 5px; background: var(--primary); color: var(--background); font-size: 13px; font-weight: 500; padding: 7px 10px; border-radius: var(--curve); }

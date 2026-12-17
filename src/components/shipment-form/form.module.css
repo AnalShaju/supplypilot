@@ -1,0 +1,31 @@
+.page {
+  width: min(100%, 780px);
+  padding: clamp(16px,4vw,44px);
+  margin-inline: auto;
+  font: 14px/1.5 var(--font-geist-sans),sans-serif;
+  color: var(--foreground);
+  --pad: clamp(16px,3vw,26px);
+  --ink: color-mix(in srgb, var(--foreground) 72%, var(--background));
+}
+.page a, .page legend, .page footer { display: flex; align-items: center; gap: 8px; }
+.page a { color: var(--ink); width: fit-content; }
+.page a:hover { text-decoration: underline; }
+.page h1 { font-size: 26px; letter-spacing: -.035em; font-weight: 600; margin: 24px 0 4px; }
+.page p { color: var(--ink); margin-bottom: 22px; }
+.page form { border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.page fieldset { min-width: 0; padding: var(--pad); border: 0; border-bottom: 1px solid var(--border); }
+.page legend { float: left; width: 100%; margin-bottom: 18px; font-size: 16px; font-weight: 600; }
+.row { clear: both; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px; }
+.page label { display: grid; align-content: start; gap: 6px; font-weight: 500; min-width: 0; }
+.page input, .page select { font: 400 14px var(--font-geist-sans),sans-serif; background: var(--background); border: 1px solid color-mix(in srgb,var(--foreground) 24%,var(--background)); border-radius: var(--radius); height: 42px; padding: 0 11px; width: 100%; min-width: 0; }
+.page :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
+.page [aria-invalid=true] { border-color: var(--destructive); }
+.page small { color: var(--destructive); font-size: 13px; }
+.page form > small { display: block; padding: var(--pad); }
+.page footer { justify-content: flex-end; gap: 20px; padding: 16px var(--pad); background: var(--sidebar); }
+.page button { font-weight: 500; padding: 10px 16px; border-radius: var(--radius); color: var(--primary-foreground); background: var(--primary); cursor: pointer; }
+.page button:disabled { opacity: .65; cursor: wait; }
+@media (max-width: 580px) {
+  .row { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .page input, .page select { font-size: 16px; }
+}

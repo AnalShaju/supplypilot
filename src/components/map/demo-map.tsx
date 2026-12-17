@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { useShipments } from "@/hooks/shipments"
-import { Pause, Play } from "lucide-react"
+import Link from "next/link"
+import { Plus, Pause, Play } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import ShipmentMap, { type MapShipment } from "./shipment-map"
 
@@ -74,6 +75,7 @@ export default function DemoMap() {
   const { data, error, refetch } = useShipments({ pageSize: 100 })
   return <>
     <div data-switch="">
+      <Link href="/shipments/new"><Plus size={16} />New shipment</Link>
       <Button variant="outline" onClick={() => setPreview(!preview)}>
         {preview ? "Back to shipments" : "Preview movement"}
       </Button>

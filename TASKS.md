@@ -94,7 +94,7 @@ src/components/simulator/**      controls
 - [ ] **T1** (demo search and route focus verified, shared hooks and details connected, pending realtime integration) `/map`: Leaflet + OpenStreetMap, client-only (`next/dynamic`, `ssr: false`), one marker per shipment coloured and iconed by status, popup with reference, route and ETA, link to details; moves live with no refresh.
 - [x] **T2** `/shipments/[id]`: summary (status, origin, destination, ETA, delay, progress), small route map, 404 state for unknown id.
 - [x] **T3** Tracking history timeline from `useShipmentEvents`, newest first, updates live.
-- [ ] **T4** `/shipments/new`: form (cargo, quantity, origin, destination) with zod validation and field errors, calls `createShipment`, toast, redirect to `/shipments/:id`. Origin and destination chosen from a preset list of demo branches (from `src/lib/simulator/demo-data.ts`, exported by P1).
+- [x] **T4** `/shipments/new`: form (cargo, quantity, origin, destination) with zod validation and field errors, calls `createShipment`, toast, redirect to `/shipments/:id`. Origin and destination chosen from a preset list of demo branches (from `src/lib/simulator/demo-data.ts`, exported by P1).
 - [ ] **T5** `/simulator`: buttons for seed, one tick, inject delay, reset (confirm dialog); auto-run toggle that calls `tick` every 3 s while the page is open; shows last result and errors.
 - [ ] **T6** Loading, empty and error states; responsive check at 375, 768 and 1280 px.
 

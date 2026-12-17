@@ -67,3 +67,4 @@ Record significant changes and decisions. Newest first.
 - T2: Connected map popups and shipment details to shared fixtures. Verified mobile route map and recovery after demo IDs expire. Movement preview remains separate.
 - Added a saved white or charcoal map preference shared by tracking and shipment details.
 - T3: Added newest-first tracking history through useShipmentEvents. Verified fixture ordering, change notifications and rendered event times.
+- T4: Added shipment creation from the map with shared validation, branch choices, success notification and details redirect. Verified consecutive demo submissions.
