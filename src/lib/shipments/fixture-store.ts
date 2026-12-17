@@ -1,0 +1,275 @@
+import { DEMO_BRANCHES, DEMO_CARGO, DELAY_REASONS } from "@/lib/simulator/demo-data";
+import { computeEta, interpolate } from "@/lib/shipments/eta";
+import { ApiClientError } from "@/lib/shipments/errors";
+import { buildFixtures, makeEvent } from "@/lib/shipments/fixtures";
+import {
+  createShipmentInputSchema,
+  delayBodySchema,
+  seedBodySchema,
+  shipmentListQuerySchema,
+  zodIssuesToFields,
+} from "@/lib/shipments/schemas";
+import { computeStats } from "@/lib/shipments/stats";
+import type {
+  CreateShipmentInput,
+  ListMeta,
+  ResetResult,
+  SeedResult,
+  Shipment,
+  ShipmentEvent,
+  ShipmentListQuery,
+  ShipmentStats,
+  TickResult,
+} from "@/types/shipment";
+
+/**
+ * In-memory stand-in for the API, used until B6 swaps in real fetch calls.
+ * It enforces the same validation and error codes as the contract in TASKS.md.
+ * State is per browser tab, so it is NOT shared across devices.
+ */
+let initial: ReturnType<typeof buildFixtures> | null = null;
+let shipments: Shipment[] = [];
+let events: ShipmentEvent[] = [];
+const listeners = new Set<() => void>();
+
+function ensureLoaded() {
+  if (!initial) {
+    initial = buildFixtures();
+    shipments = initial.shipments;
+    events = initial.events;
+  }
+}
+const emit = () => listeners.forEach((l) => l());
+
+export function subscribe(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+const pick = <T>(items: T[]): T => items[Math.floor(Math.random() * items.length)];
+const round15 = (n: number) => Math.round(n / 15) * 15;
+
+function nextReference(): string {
+  const max = shipments.reduce(
+    (m, s) => Math.max(m, Number(s.reference.replace("DM-", "")) || 0),
+    1000,
+  );
+  return `DM-${max + 1}`;
+}
+
+function recompute(s: Shipment, now: Date) {
+  s.currentLocation = interpolate(s.origin, s.destination, s.progress);
+  s.eta = computeEta({
+    origin: s.origin,
+    destination: s.destination,
+    progress: s.progress,
+    delayMinutes: s.delayMinutes,
+    now,
+  }).toISOString();
+  s.updatedAt = now.toISOString();
+}
+
+function insertShipment(input: CreateShipmentInput): Shipment {
+  const now = new Date();
+  const shipment: Shipment = {
+    id: crypto.randomUUID(),
+    reference: nextReference(),
+    cargo: input.cargo,
+    quantityCases: input.quantityCases,
+    status: "pending",
+    origin: input.origin,
+    destination: input.destination,
+    currentLocation: { lat: input.origin.lat, lng: input.origin.lng },
+    progress: 0,
+    delayMinutes: 0,
+    eta: "",
+    createdAt: now.toISOString(),
+    updatedAt: now.toISOString(),
+    deliveredAt: null,
+  };
+  recompute(shipment, now);
+  shipments.push(shipment);
+  events.push(makeEvent(shipment, "created", `Shipment ${shipment.reference} created`, now));
+  return shipment;
+}
+
+// ---- reads -----------------------------------------------------------------
+
+export function listShipments(
+  query: ShipmentListQuery = {},
+): { items: Shipment[]; meta: ListMeta } {
+  ensureLoaded();
+  const parsed = shipmentListQuerySchema.safeParse(query);
+  if (!parsed.success) {
+    throw new ApiClientError("VALIDATION_ERROR", "Invalid query", zodIssuesToFields(parsed.error));
+  }
+  const { search, status, sort, order, page, pageSize } = parsed.data;
+
+  const term = search?.toLowerCase();
+  let rows = shipments.filter(
+    (s) =>
+      (!status?.length || status.includes(s.status)) &&
+      (!term ||
+        s.reference.toLowerCase().includes(term) ||
+        s.origin.name.toLowerCase().includes(term) ||
+        s.destination.name.toLowerCase().includes(term)),
+  );
+
+  const key = sort === "eta" ? "eta" : "createdAt";
+  rows = [...rows].sort((a, b) => a[key].localeCompare(b[key]) * (order === "asc" ? 1 : -1));
+
+  const start = (page - 1) * pageSize;
+  return {
+    items: rows.slice(start, start + pageSize).map((s) => ({ ...s })),
+    meta: { total: rows.length, page, pageSize },
+  };
+}
+
+export function getShipment(id: string): Shipment | null {
+  ensureLoaded();
+  const s = shipments.find((x) => x.id === id);
+  return s ? { ...s } : null;
+}
+
+/** Newest first. Returns null when the shipment does not exist. */
+export function getEvents(id: string): ShipmentEvent[] | null {
+  ensureLoaded();
+  if (!shipments.some((s) => s.id === id)) return null;
+  // Reverse first so events with the same timestamp keep newest-first order (sort is stable).
+  return events
+    .filter((e) => e.shipmentId === id)
+    .reverse()
+    .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+    .map((e) => ({ ...e }));
+}
+
+export function getStats(): ShipmentStats {
+  ensureLoaded();
+  return computeStats(shipments);
+}
+
+// ---- writes ----------------------------------------------------------------
+
+export function createShipment(input: CreateShipmentInput): Shipment {
+  ensureLoaded();
+  const parsed = createShipmentInputSchema.safeParse(input);
+  if (!parsed.success) {
+    throw new ApiClientError("VALIDATION_ERROR", "Check the highlighted fields", zodIssuesToFields(parsed.error));
+  }
+  const created = insertShipment(parsed.data);
+  emit();
+  return { ...created };
+}
+
+export function seed(count?: number): SeedResult {
+  ensureLoaded();
+  const parsed = seedBodySchema.safeParse({ count });
+  if (!parsed.success) {
+    throw new ApiClientError("VALIDATION_ERROR", "Count must be a whole number from 1 to 20", zodIssuesToFields(parsed.error));
+  }
+  for (let i = 0; i < parsed.data.count; i++) {
+    const origin = pick(DEMO_BRANCHES);
+    const destination = pick(DEMO_BRANCHES.filter((b) => b.name !== origin.name));
+    insertShipment({
+      cargo: pick(DEMO_CARGO),
+      quantityCases: 10 + Math.floor(Math.random() * 190),
+      origin,
+      destination,
+    });
+  }
+  emit();
+  return { created: parsed.data.count };
+}
+
+export function tick(): TickResult {
+  ensureLoaded();
+  const result: TickResult = { updated: 0, delayed: 0, delivered: 0 };
+  const now = new Date();
+
+  for (const s of shipments) {
+    if (s.status === "delivered") continue;
+
+    if (s.status === "pending") {
+      s.status = "in_transit";
+      recompute(s, now);
+      events.push(makeEvent(s, "departed", `Departed ${s.origin.name}`, now));
+    } else if (s.status === "delayed") {
+      if (Math.random() < 0.5) {
+        s.status = "in_transit";
+        recompute(s, now);
+        events.push(makeEvent(s, "resumed", "Back on route", now));
+      } else {
+        continue;
+      }
+    } else {
+      s.progress = Math.min(1, s.progress + 0.08 + Math.random() * 0.07);
+      if (s.progress >= 1) {
+        s.status = "delivered";
+        s.deliveredAt = now.toISOString();
+        recompute(s, now);
+        s.eta = s.deliveredAt;
+        events.push(makeEvent(s, "delivered", `Delivered to ${s.destination.name}`, now));
+        result.delivered += 1;
+      } else if (Math.random() < 0.1) {
+        const minutes = round15(30 + Math.random() * 90);
+        s.status = "delayed";
+        s.delayMinutes += minutes;
+        recompute(s, now);
+        events.push(makeEvent(s, "delayed", `Delayed ${minutes} min: ${pick(DELAY_REASONS)}`, now));
+        result.delayed += 1;
+      } else {
+        recompute(s, now);
+        events.push(
+          makeEvent(s, "moved", `In transit, ${Math.round(s.progress * 100)}% of route covered`, now),
+        );
+      }
+    }
+    result.updated += 1;
+  }
+
+  if (result.updated) emit();
+  return result;
+}
+
+export function delay(opts: { shipmentId?: string; minutes?: number } = {}): Shipment {
+  ensureLoaded();
+  const parsed = delayBodySchema.safeParse(opts);
+  if (!parsed.success) {
+    throw new ApiClientError("VALIDATION_ERROR", "Minutes must be a whole number from 15 to 480", zodIssuesToFields(parsed.error));
+  }
+  const { shipmentId, minutes } = parsed.data;
+
+  let target: Shipment | undefined;
+  if (shipmentId) {
+    target = shipments.find((s) => s.id === shipmentId);
+    if (!target) throw new ApiClientError("NOT_FOUND", "Shipment not found");
+    if (target.status === "delivered") {
+      throw new ApiClientError("CONFLICT", "This shipment is already delivered");
+    }
+  } else {
+    const candidates = shipments.filter((s) => s.status === "in_transit" || s.status === "delayed");
+    if (!candidates.length) {
+      throw new ApiClientError("CONFLICT", "No shipment in transit to delay. Run the simulator first.");
+    }
+    target = pick(candidates);
+  }
+
+  const now = new Date();
+  target.status = "delayed";
+  target.delayMinutes += minutes;
+  recompute(target, now);
+  events.push(makeEvent(target, "delayed", `Delayed ${minutes} min: ${pick(DELAY_REASONS)}`, now));
+  emit();
+  return { ...target };
+}
+
+export function reset(): ResetResult {
+  ensureLoaded();
+  const deleted = shipments.length;
+  shipments = [];
+  events = [];
+  emit();
+  return { deleted };
+}

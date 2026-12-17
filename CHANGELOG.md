@@ -2,6 +2,25 @@
 
 Record significant changes and decisions. Newest first.
 
+## 2026-12-17: B1 applied and verified on the real project (Person 1)
+- Migration applied to the team Supabase project; `.env.local` filled in. Two values were in the wrong variables (URL and anon key swapped, URL had a `/rest/v1/` suffix); corrected in place. The new-style keys (`sb_publishable_...`, `sb_secret_...`) work with `supabase-js`.
+- Checked against the live project with throwaway scripts (no keys printed): both keys can read both tables; anon insert and anon `reset_demo_data()` are refused (401, code 42501); service role can insert, delete and reset; first insert got `DM-` numbering and reset restarts it; Realtime delivers INSERT, UPDATE and DELETE on `shipments` and INSERT and DELETE on `shipment_events` to an anon subscriber. Database left empty.
+- Finding for B5: events fired right after the channel reports SUBSCRIBED can be missed. After subscribing, refetch once so nothing is lost in the gap.
+- Remaining B-tasks: B2 API routes, B3 server ETA use, B4 simulator, B5 realtime hooks, B6 swap, B7 deploy.
+
+## 2026-12-17: B1 migration written (Person 1)
+- Added `supabase/migrations/20261217000000_shipments.sql` and `supabase/README.md`: `shipments` and `shipment_events` tables (snake_case mirror of the shared types, check constraints for every bound in the contract), `DM-` reference sequence starting at 1001, `updated_at` trigger, events `seq` tie-breaker, indexes, RLS with read-only policies for `anon` and `authenticated` (all writes via the service role in API routes), `reset_demo_data()` for the simulator reset (service role only) and Realtime publication for both tables.
+- Verified in PGlite (in-process Postgres, throwaway script, not Supabase itself): applies and re-applies, constraints reject bad data, events with equal timestamps keep order, anon cannot write or reset, service role reset restarts numbering, cascade delete, publication membership. Still to verify against the real project once keys are in `.env.local`.
+- B1 stays unticked until the migration is applied to the real project.
+
+## 2026-12-17: B0 delivered (Person 1): shared types, schemas, fixtures and hooks
+- Added `src/types/shipment.ts` (contract types plus `TickResult`, `SeedResult`, `ResetResult`), `src/lib/shipments/` (`schemas.ts`, `eta.ts`, `stats.ts`, `errors.ts`, `fixtures.ts`, `fixture-store.ts`, `client.ts`), `src/lib/realtime/changes.ts`, `src/lib/simulator/demo-data.ts` and the four hooks in `src/hooks/shipments/`.
+- Data is an in-memory demo store (9 deterministic shipments covering every status). It enforces the same validation and error codes as the API contract and notifies hooks on every change, so the UI updates live. State is per browser tab; B5 and B6 swap the internals of `client.ts` and `realtime/changes.ts` without changing any signature.
+- Contract clarifications (no breaking change): hook `data` is `undefined` while the first load runs, `useShipment` gives `null` for an unknown id, `useShipmentEvents` errors with `NOT_FOUND`, `useShipments` keeps the previous page while a new query loads, and write calls throw `ApiClientError` with `code` and `fields`. `avgDelayMinutes` is the mean delay of shipments that were ever delayed (0 if none).
+- Also written early because the fixtures need them: `eta.ts` (B3 logic, haversine at 80 km/h) and parts of `demo-data.ts` (B4). B3 and B4 stay open until used by the real API and simulator.
+- Verification: lint, typecheck and build pass. Behaviour checked with throwaway scripts (not committed; there is no test runner): 18 groups on the store (validation, filters, search, pagination, sort, create, tick to delivery repeated 6 times, delay 404/409, seed, reset, ETA) and 10 on the hooks in a jsdom React render (loading, live updates, id and filter switching, unsubscribe). The scripts caught one bug, fixed: events with identical timestamps came back oldest first.
+- For B1: give `shipment_events` a stable order tie-breaker (for example an identity `seq` column) and order by `created_at desc, seq desc`.
+
 ## 2026-12-17: Design references wired in (docs only)
 - Reference images are now in `design-references/` as `herooo.png` and `dashbord.jpg` (not the names first planned). Updated the links in `DESIGN.md` and `TASKS.md` to match, and removed the "images missing" note.
 - `DESIGN.md`: added what each image shows and what we take or leave (for example no announcement pill, no coloured feature icons, no gradient chart fill, no invented trend percentages).
